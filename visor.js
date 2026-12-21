@@ -10,9 +10,54 @@ const hw=dbg?ctx.getParameter(dbg.UNMASKED_RENDERER_WEBGL):''
 console.log(hw)
 if(!hw||/swiftshader|software|llvmpipe|basic render|warp/i.test(hw)){ $('wait').textContent='Activa la aceleración gráfica en Chrome o Edge y vuelve a abrir el simulador.';throw Error('GPU requerida') }
 let scene=new T.Scene(),cam=new T.PerspectiveCamera(37,1,.04,100),renderer=new T.WebGLRenderer({canvas:gpuCanvas,context:ctx,antialias:true,alpha:true})
-document.body.prepend(renderer.domElement)
-function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(min(max(1.25,devicePixelRatio),2));renderer.setSize(innerWidth,innerHeight)}
-onresize=resize;resize()
+const shell=$('shell'),stageBox=$('stage'),vv=window.visualViewport
+stageBox.append(renderer.domElement)
+let compact=false,W=0,H=0
+function resize(){
+ const width=Math.floor(vv?.width||document.documentElement.clientWidth)
+ const height=Math.floor(vv?.height||innerHeight)
+ Object.assign(shell.style,{width:width+'px',height:height+'px',transform:'translate3d('+(vv?.pageLeft||0)+'px,'+(vv?.pageTop||0)+'px,0)'})
+ compact=width<860||height<570
+ shell.classList.toggle('compact',compact)
+ shell.classList.toggle('land',compact&&width>height&&width>330)
+ shell.classList.toggle('narrow',width<320||height<415)
+}
+function sizeStage(){
+ const w=max(1,stageBox.clientWidth),h=max(1,stageBox.clientHeight)
+ if(w===W&&h===H)return
+ W=w;H=h
+ renderer.setPixelRatio(min(max(1.25,devicePixelRatio*(vv?.scale||1)),compact?2.25:2))
+ renderer.setSize(W,H,false)
+}
+resize()
+const viewMenu=$('viewMenu'),motion=$('motion')
+for(const b of document.querySelectorAll('[data-view]'))viewMenu.add(new Option(b.textContent,b.dataset.view))
+const placeholder=new Option('Movimiento','');placeholder.disabled=true;motion.add(placeholder);for(const b of document.querySelectorAll('[data-mode]'))motion.add(new Option(b.textContent,b.dataset.mode))
+viewMenu.onchange=()=>view(+viewMenu.value)
+motion.onchange=()=>{
+ const selected=motion.value;if(!whole())view(0)
+ document.querySelector('[data-mode="'+motion.value+'"]').click()
+}
+$('fit').onclick=()=>view(focus)
+function shortLabels(){
+ viewMenu.value=focus
+ motion.value=whole()?mode:''
+ const labels={spin:spin?'Parar giro':'Girar',bg:document.body.classList.contains('dark')?'Día':'Noche',track:'Pista',turn:'Voltear',reset:'Inicio',png:'PNG'}
+ for(const [id,label] of Object.entries(labels)){
+  const b=$(id),n=b.lastChild
+  if(!n||n.nodeType!==3)continue
+  if(!b.dataset.long||n.nodeValue!==b.dataset.short)b.dataset.long=n.nodeValue
+  b.dataset.short=label
+  b.title=b.ariaLabel=b.dataset.long
+  n.nodeValue=compact?label:b.dataset.long
+ }
+ const name=playing?'Pausar':'Reproducir'
+ $('play').ariaLabel=name
+ $('play').textContent=compact?(playing?'Ⅱ':'▶'):name
+ $('dock').hidden=compact&&whole()&&!ranges[mode]
+}
+
+
 scene.fog=new T.FogExp2(0xfdebd7,.043)
 scene.add(new T.HemisphereLight(0xfffaff,0xffe4dd,1.36))
 function light(x,y,z,col,intensity){let l=new T.DirectionalLight(col,intensity);l.position.set(x,y,z);scene.add(l)}
@@ -26,7 +71,7 @@ const disk=document.createElement('canvas');disk.width=disk.height=256;let c=dis
 grad.addColorStop(0,'#142224bb');grad.addColorStop(.4,'#14222455');grad.addColorStop(1,'#14222400');c.fillStyle=grad;c.fillRect(0,0,256,256)
 let shadow=new T.Mesh(new T.PlaneGeometry(1.24,.74),new T.MeshBasicMaterial({map:new T.CanvasTexture(disk),transparent:true,opacity:.42,depthWrite:false}))
 shadow.rotation.x=-PI/2;shadow.position.set(0,-.002,.06);scene.add(shadow)
-const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24]}
+const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24],7:[445,72]}
 const whole=()=>focus===0||focus===4
 const actions=[],lids=[],contacts=[]
 // Reference marks move opposite to the stride, using the same animation clock.
@@ -50,7 +95,7 @@ track.rotation.x=-PI/2;track.position.y=-.004;track.visible=false;scene.add(trac
 let cycleIndex=0,runway=false,blend=null,travel=0
 const bones=[],restores=[],reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
 function beginBlend(){
- blend=ready&&whole()&&!reduceMotion.matches?{start:performance.now(),from:bones.map(o=>[o.position.clone(),o.quaternion.clone()])}:null
+ blend=ready&&whole()&&!reduceMotion.matches?{start:performance.now(),mode,from:bones.map(o=>[o.position.clone(),o.quaternion.clone()])}:null
 }
 function restore(){
  for(const [o,p,q] of restores){o.position.copy(p);o.quaternion.copy(q)}
@@ -94,24 +139,29 @@ function samplePose(f){
 }
 function draw(){
  if(!ready)return
- const ratio=innerWidth/innerHeight,hand=Math.abs(focus)===1,feet=focus===2,face=focus===3
- const top=innerWidth<=760?$('views').getBoundingClientRect().bottom+9:16
- const base=$('dock').getBoundingClientRect().top-12
- const usable=max(120,base-top)
- let height=max((hand?.254:feet?.455:face?.48:1.86)*innerHeight/usable,(hand?.29:feet?.41:face?.39:mode===0?1.91*(innerWidth>760?innerWidth/(innerWidth-2*($('views').getBoundingClientRect().right+8)):1):mode===4?1.09:mode===5?1.16:mode===6?1.32:.84)/ratio)/zoom
- const shift=((top+base)/innerHeight-1)*height/2
+ sizeStage();const ratio=W/H,hand=Math.abs(focus)===1,feet=focus===2,face=focus===3
+ const top=compact?3:16
+ const base=compact?H-3:$('dock').getBoundingClientRect().top-shell.getBoundingClientRect().top-12
+ const usable=max(1,base-top)
+ const room=compact?W:max(1,W-2*($('views').offsetLeft+$('views').offsetWidth+10))
+ const span=m=>m===0?1.94:m===7?1.7:m===6?1.34:m===4?1.12:m===5?1.16:.91
+ const weight=blend?smooth(performance.now()-blend.start,0,270):1
+ const width=hand?.29:feet?.41:face?.395:T.MathUtils.lerp(span(blend?.mode??mode),span(mode),weight)
+ const jump=whole()?T.MathUtils.lerp(blend?.mode===7?1:0,mode===7?1:0,weight):0
+ let height=max((hand?.254:feet?.455:face?.48:1.87+.39*jump)*H/usable,width*H/room)/zoom
+ const shift=((top+base)/H-1)*height/2
  Object.assign(cam,{left:-height*ratio/2,right:height*ratio/2,top:height/2+shift,bottom:-height/2+shift});cam.updateProjectionMatrix()
  if(hand)target.set(focus*.78,1.33,.013)
  else if(feet)target.set(0,.10,.09)
  else if(face)target.set(0,1.573,.056)
- else target.set(0,.867,0)
+ else target.set(0,.867+.18*jump,0)
  cam.position.set(sin(yaw)*cos(pitch)*4,sin(pitch)*4,cos(yaw)*cos(pitch)*4).add(target);cam.lookAt(target)
  shadow.visible=!hand&&!feet&&!face&&pitch>0
  samplePose(face?81:hand||feet?1:mode===3?81:mode===0?1:frame)
  let lid=0
  if(face)lid=Number($('blink').value)/100
  else if(whole()&&ranges[mode]){
-  const beats=mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
+  const beats=mode===7?[[482,485,489]]:mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
   for(const [a,b,c,d=b] of beats)lid=max(lid,smooth(frame,a,b)*(1-smooth(frame,d,c)))
  }
  for(const m of lids)m.morphTargetInfluences[0]=lid
@@ -138,7 +188,7 @@ function draw(){
  restores.push([o,o.position.clone(),o.quaternion.clone()])
  o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,$('toes').value*.0039))
  }
- for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100}
+ for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100}
  renderer.render(scene,cam)
 }
 function withIcons(){
@@ -166,7 +216,7 @@ function ui(){
  $('expr').hidden=focus!==3;$('spin').classList.toggle('active',spin);$('spin').textContent=spin?'Detener giro':'Giro automático';$('walk').hidden=!whole()||!ranges[mode];$('hand').hidden=Math.abs(focus)!==1;$('foot').hidden=focus!==2
  $('modes').hidden=focus!==0&&focus!==4;$('play').textContent=playing?'Pausar':'Reproducir'
  $('turn').textContent=focus===3?'Tres cuartos':Math.abs(focus)===1?'Voltear':focus===2?'Voltear':'Girar 180°'
- $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias';withIcons()
+ $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias';withIcons();shortLabels()
 }
 function view(f){
  blend=null;focus=f;zoom=1;yaw=f===4?PI:f===2?.37:0;pitch=f===3?.015:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
@@ -186,7 +236,7 @@ function tick(now){
  requestAnimationFrame(tick)
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(+b.dataset.view))
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{b.blur();beginBlend();cycleIndex=0;mode=+b.dataset.mode;playing=!!ranges[mode];frame=ranges[mode]?.[0]||1;ui();draw()})
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{b.blur();zoom=1;beginBlend();cycleIndex=0;mode=+b.dataset.mode;playing=!!ranges[mode];frame=ranges[mode]?.[0]||1;ui();draw()})
 $('play').onclick=()=>{blend=null;playing=!playing;ui();draw()}
 $('tempo').oninput=()=>$('rate').textContent=(+$('tempo').value).toFixed(1).replace('.',',')+'×'
 $('spread').oninput=$('curl').oninput=$('toes').oninput=draw
@@ -197,12 +247,21 @@ $('turn').onclick=()=>{if(focus===3)yaw=Math.abs(yaw)<.2?.69:0
  else if(focus===2){pitch=pitch>0?-1.17:.57;if(pitch<0)sandals(false)}
  else yaw+=PI
  draw()}
-$('bg').onclick=()=>{let dark=document.body.classList.toggle('dark');$('bg').textContent=dark?'Luz de día':'Luz nocturna';scene.children[0].intensity=dark?.92:1.36;scene.children[3].intensity=dark?3.9:2.2;withIcons();draw()}
+$('bg').onclick=()=>{let dark=document.body.classList.toggle('dark');$('bg').textContent=dark?'Luz de día':'Luz nocturna';scene.children[0].intensity=dark?.92:1.36;scene.children[3].intensity=dark?3.9:2.2;withIcons();shortLabels();draw()}
 $('seek').oninput=()=>{blend=null;playing=false;const [a,b]=ranges[mode];frame=a+($('seek').value/1000)*b;ui();draw()}
 $('spin').onclick=()=>{spin=!spin;ui()}
 $('blink').oninput=$('smile').oninput=$('brow').oninput=draw
 $('reset').onclick=()=>{if(document.body.classList.contains('dark'))$('bg').click();blend=null;runway=false;$('track').classList.remove('active');$('track').setAttribute('aria-pressed','false');travel=0;spin=false;mode=3;$('spread').value=0;$('blink').value=$('smile').value=$('brow').value=0;playing=false;$('curl').value=$('toes').value=0;$('tempo').value=1;$('tempo').oninput();sandals(true);view(0)}
-onresize=()=>{resize();draw()}
+function reframe(){
+ resize()
+ if(ready){ui();draw()}
+}
+onresize=reframe
+vv?.addEventListener('resize',reframe)
+vv?.addEventListener('scroll',reframe)
+new ResizeObserver(()=>draw()).observe(stageBox)
+window.addEventListener('pageshow',reframe)
+
 const pts=new Map()
 function distance(){let [a,b]=pts.values();return max(1,Math.hypot(a.x-b.x,a.y-b.y))}
 gpuCanvas.onpointerdown=e=>{gpuCanvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)}
@@ -231,7 +290,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V10.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V11.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  draw()
@@ -241,11 +300,11 @@ onkeydown=e=>{
  if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./estudio10.bin')
+ const res=await fetch('./estudio11.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader(),chunks=[]
  let size=0
- const total=Number(res.headers.get('content-length'))||14315732
+ const total=Number(res.headers.get('content-length'))||14419692
  while(true){
    const {done,value}=await reader.read()
    if(done)break

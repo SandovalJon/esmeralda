@@ -1,5 +1,5 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Explora a Esmeralda en 3D. Gira el modelo, cambia su expresión y reproduce el ciclo de marcha."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23154e43%22/%3E%3Cpath d=%22M32 7L54 28 32 57 10 28Z%22 fill=%22%23b2f5cb%22/%3E%3C/svg%3E"><title>Esmeralda · Estudio 10</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Explora a Esmeralda en 3D. Gira el modelo, cambia su expresión y reproduce el ciclo de marcha."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23154e43%22/%3E%3Cpath d=%22M32 7L54 28 32 57 10 28Z%22 fill=%22%23b2f5cb%22/%3E%3C/svg%3E"><title>Esmeralda · Estudio 11</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#193c34;--muted:#476b60;--paper:#ffffffeb;--stroke:#ffffffcc;--line:#21493620;--green:#105342;--select:#def1e7;--raised:0 8px 34px #213d3112}
@@ -22,33 +22,73 @@ input{width:105px;accent-color:#249171;cursor:pointer}
 #counter{font:12px Consolas,monospace;color:var(--muted);font-variant-numeric:tabular-nums}
 #wait{position:fixed;inset:0;display:grid;place-items:center;background:#113f36;color:white;letter-spacing:.8px;text-align:center;padding:18px}
 @media(max-width:1100px){#tip{display:none}nav{left:13px}#light{right:13px}nav,#light{width:145px}nav button,#light button{gap:7px;padding:10px 8px}header{top:18px;left:18px}h1{font-size:32px}}
-@media(max-width:760px){
- header,svg,#counter{display:none}
- nav,#light,footer{left:50%;transform:translateX(-50%);width:min(98vw,530px);flex-direction:row;justify-content:center;gap:1px;border-radius:14px;padding:4px}
- nav{top:6px;flex-wrap:wrap}nav button,#light button,button{font-size:clamp(10px,2.8vw,12px);justify-content:center;padding:9px 4px;text-align:center}
- #light{top:auto;bottom:6px}#light button{flex:1;padding:3px 2px;min-height:34px}
- footer{bottom:56px;flex-direction:column}
- #modes{display:flex;flex-wrap:wrap;width:100%;gap:0}#modes button{flex:1 0 24%}
- #walk{gap:1px;padding:4px 0 0}#seek{width:15vw}#tempo{width:14vw}#play{width:73px}
- #expr{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}#expr input{width:46vw}
- #prev,#next{padding:4px 7px}span{font-size:11px}input{width:20vw}
-}
-@media(max-height:550px) and (min-width:761px){header,#tip{display:none}nav,#light{top:41%}nav button,#light button,button{padding:6px}footer{bottom:5px}}
+html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#shell{position:absolute;inset:0 auto auto 0;width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;transform:translateZ(0)}
+#stage{position:absolute;inset:0;min-width:0;min-height:0}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#quick{display:none}
+#light button:disabled{opacity:.43;cursor:default}
+.compact{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);gap:5px}
+.compact #stage{position:relative;grid-row:2}
+.compact header,.compact #tip,.compact #views,.compact #modes,.compact #counter{display:none}
+.compact #quick,.compact #light,.compact #dock{position:static;transform:none;justify-self:center;max-width:550px;width:100%;min-width:0;padding:4px;gap:3px;border-radius:15px}
+.compact #quick{grid-row:1;display:grid;grid-template-columns:1fr 1fr 38px;align-items:center;background:var(--paper);border:1px solid var(--stroke);box-shadow:var(--raised)}
+#quick select{display:block;width:100%;min-width:0;padding:0 4px 0 8px;border:0;height:38px;color:var(--ink);background:transparent;font:600 13px system-ui;border-radius:10px;text-overflow:ellipsis}
+#quick #motion{color:white;background:var(--green)}
+#quick option{color:#14362c;background:white;font-size:16px}
+#fit{display:grid;place-items:center;width:100%;height:38px;padding:0}
+#fit svg{width:20px;height:20px}
+.compact #dock{grid-row:3;align-items:stretch}
+.compact #dock:has(> [hidden]#expr):has(> [hidden]#hand):has(> [hidden]#foot):has(> [hidden]#walk){display:none}
+.compact #light{grid-row:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.compact #light button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;width:100%;height:48px;padding:3px 0;white-space:normal;font:600 10px system-ui;text-align:center}
+.compact #light svg{height:18px;width:18px}
+.compact #dock span{min-width:0;white-space:normal;padding:0 3px;gap:4px;font:500 12px system-ui}
+.compact input{width:100%;min-width:0;margin:0;height:30px}
+.compact #walk{display:grid;grid-template-columns:36px 30px minmax(36px,1fr) 30px minmax(35px,.48fr) 34px;border:0}
+.compact #play,.compact #prev,.compact #next{width:100%;height:36px;padding:0;font-size:22px;line-height:1}
+.compact #play{font-size:14px}
+.compact #expr,.compact #hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:4px 8px 0;column-gap:14px;row-gap:0}
+.compact #hand{grid-template-columns:repeat(2,minmax(0,1fr))}
+.compact #expr label,.compact #hand label{grid-row:1}
+.compact #foot{display:grid;grid-template-columns:auto 1fr auto}
+.compact #sand{padding:8px 5px;font:600 12px system-ui}
+.compact.narrow #light button{font-size:0;gap:0;height:35px}
+.narrow #quick select{padding-left:2px;font-size:11px}
+.narrow #quick{grid-template-columns:1fr 1fr 28px}
+.narrow #walk{grid-template-columns:28px 22px minmax(0,1fr) 22px 20% 24px;font-size:10px!important;gap:1px!important}
+.narrow #foot{grid-template-columns:1fr 1fr}
+.narrow #sand{grid-column:1/-1;padding:3px}
+.compact.land{grid-template-columns:minmax(0,1fr) 46px;grid-template-rows:auto minmax(0,1fr) auto}
+.land #light{grid-row:1/4;grid-column:2;grid-template-columns:1fr;grid-template-rows:repeat(6,minmax(0,1fr));min-height:0}
+.land #light button{font-size:0;gap:0;height:100%;min-height:0;padding:0}
+.land #quick,.land #dock,.land #stage{grid-column:1}
+.land #quick select,.land #fit,.land #walk button{height:30px}
+.land #quick{max-width:385px}
+.land #stage{grid-row:2}
+.land #dock{grid-row:3}
+.land #light svg{max-height:90%}
 
 
-button:disabled{opacity:.45;cursor:default}
-@media(min-width:761px){#light,nav{width:168px}#light button,nav button{white-space:nowrap}}
-@media(max-width:760px){#light{display:grid;grid-template-columns:1.25fr 1.2fr .7fr 1fr 1.25fr 1fr}#hand{gap:4px}}
-@media(max-width:360px){#views{display:grid;grid-template-columns:repeat(3,1fr)}#views button{padding:6px 0}#light button{font-size:9px}}
-</style><body>
-<header><small>Estudio &nbsp; / &nbsp; 10</small><h1>Esmeralda</h1></header>
+.compact #tempo,.compact #seek,.compact #rate{width:100%;min-width:0}
+.compact #rate{font-size:11px;text-align:center}
+.compact #png{border:0}
+.compact #light button{min-width:0}
+.compact #foot input{max-width:100%}
+.compact #walk{justify-content:stretch}
+.compact.narrow #rate{font-size:9px}
+
+
+@media(min-width:861px){#light,nav{width:168px}#light button,nav button{white-space:nowrap}}
+</style><body><main id="shell"><div id="quick"><select aria-label="Vista" id="viewMenu"></select><select aria-label="Movimiento" id="motion"></select><button id="fit" aria-label="Reencuadrar" title="Reencuadrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6"/></svg></button></div><div id="stage"></div>
+<header><small>Estudio &nbsp; / &nbsp; 11</small><h1>Esmeralda</h1></header>
 <nav id="views"><button data-view="0">Cuerpo</button><button data-view="3">Rostro</button><button data-view="4">Espalda</button><button data-view="-1">Mano derecha</button><button data-view="1">Mano izquierda</button><button data-view="2">Pies</button></nav>
 <div id="tip">Arrastra para girar<br>Usa la rueda para acercar</div>
 <div id="light"><button id="spin">Giro automático</button><button id="bg">Luz nocturna</button><button id="track" aria-pressed="false">Pista</button><button id="turn">Girar 180°</button><button id="reset">Restablecer</button><button id="png" title="Guardar imagen sin fondo">Guardar PNG</button></div>
 <footer id="dock">
-<div id="modes"><button data-mode="3">Referencia</button><button data-mode="0">Pose T</button><button data-mode="1">Reposo</button><button data-mode="2">Caminar</button><button data-mode="6">Trotar</button><button data-mode="4">Saludar</button><button data-mode="5">Reverencia</button></div>
+<div id="modes"><button data-mode="3">Referencia</button><button data-mode="0">Pose T</button><button data-mode="1">Reposo</button><button data-mode="2">Caminar</button><button data-mode="6">Trotar</button><button data-mode="7">Saltar</button><button data-mode="4">Saludar</button><button data-mode="5">Reverencia</button></div>
 <span id="expr" hidden><label for="smile">Sonrisa</label><input id="smile" type="range" min="0" max="100" value="0"><label for="blink">Cerrar ojos</label><input id="blink" type="range" min="0" max="100" value="0"><label for="brow">Cejas</label><input id="brow" type="range" min="0" max="100" value="0"></span>
 <span id="hand" hidden><label for="curl">Flexión</label><input id="curl" type="range" min="0" max="100" value="0"><label for="spread">Separar</label><input id="spread" type="range" min="0" max="100" value="0"></span>
 <span id="foot" hidden><label for="toes">Elevar dedos</label><input id="toes" type="range" min="0" max="100" value="0"><button id="sand">Ocultar sandalias</button></span>
 <span id="walk" hidden><button id="play" class="primary">Pausar</button><button id="prev" aria-label="Fotograma anterior">‹</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición en la animación"><button id="next" aria-label="Fotograma siguiente">›</button><output id="counter"></output><input type="range" aria-label="Ritmo" min="0.4" max="1.6" step=".1" value="1" id="tempo"><label id="rate">1×</label></span>
-</footer><div id="wait">Cargando a Esmeralda…</div><script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=10"></script></body></html>
+</footer><div id="wait">Cargando a Esmeralda…</div></main><script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=11"></script></body></html>
