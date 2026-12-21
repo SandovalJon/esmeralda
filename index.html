@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Explora a Esmeralda en 3D. Gira el modelo, cambia su expresión y reproduce el ciclo de marcha."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23154e43%22/%3E%3Cpath d=%22M32 7L54 28 32 57 10 28Z%22 fill=%22%23b2f5cb%22/%3E%3C/svg%3E"><title>Esmeralda · Estudio 12.1</title>
+<meta name="description" content="Explora a Esmeralda en 3D. Gira el modelo, cambia su expresión y reproduce el ciclo de marcha."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23154e43%22/%3E%3Cpath d=%22M32 7L54 28 32 57 10 28Z%22 fill=%22%23b2f5cb%22/%3E%3C/svg%3E"><title>Esmeralda · Estudio 13</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#193c34;--muted:#476b60;--paper:#ffffffeb;--stroke:#ffffffcc;--line:#21493620;--green:#105342;--select:#def1e7;--raised:0 8px 34px #213d3112}
@@ -40,7 +40,7 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:no
 #fit svg{width:20px;height:20px}
 .compact #dock{grid-row:3;align-items:stretch}
 .compact #dock:has(> [hidden]#expr):has(> [hidden]#hand):has(> [hidden]#foot):has(> [hidden]#walk){display:none}
-.compact #light{grid-row:4;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.compact #light{grid-row:4;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .compact #light button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;width:100%;height:48px;padding:3px 0;white-space:normal;font:600 10px system-ui;text-align:center}
 .compact #light svg{height:18px;width:18px}
 .compact #dock span{min-width:0;white-space:normal;padding:0 3px;gap:4px;font:500 12px system-ui}
@@ -60,7 +60,7 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:no
 .narrow #foot{grid-template-columns:1fr 1fr}
 .narrow #sand{grid-column:1/-1;padding:3px}
 .compact.land{grid-template-columns:minmax(0,1fr) 46px;grid-template-rows:auto minmax(0,1fr) auto}
-.land #light{grid-row:1/4;grid-column:2;grid-template-columns:1fr;grid-template-rows:repeat(6,minmax(0,1fr));min-height:0}
+.land #light{grid-row:1/4;grid-column:2;grid-template-columns:1fr;grid-template-rows:repeat(7,minmax(0,1fr));min-height:0}
 .land #light button{font-size:0;gap:0;height:100%;min-height:0;padding:0}
 .land #quick,.land #dock,.land #stage{grid-column:1}
 .land #quick select,.land #fit,.land #walk button{height:30px}
@@ -90,15 +90,22 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:no
 @media(max-height:680px){#shell:not(.compact) header{display:none}}
 @media(max-width:1120px){#tip{display:none}}
 @media(max-width:340px){.compact #expr label{font-size:10px}}
+
+#shell:not(.compact) #modes button{padding-inline:clamp(6px,1vw,11px)}
+#backUI{display:none}
+#shell.clean{display:block;padding:0}
+#shell.clean #stage{position:absolute;inset:0}
+#shell.clean :is(header,#light,#dock,#quick,#tip,#views){display:none}
+#shell.clean #backUI{display:block;position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:44px;height:44px;font-size:20px;padding:0;color:var(--ink);background:var(--paper);border-radius:50%;box-shadow:var(--raised)}
 </style><body><main id="shell"><div id="quick"><select aria-label="Vista" id="viewMenu"></select><select aria-label="Movimiento" id="motion"></select><button id="fit" aria-label="Reencuadrar" title="Reencuadrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6"/></svg></button></div><div id="stage"></div>
-<header><small>Estudio &nbsp; / &nbsp; 12.1</small><h1>Esmeralda</h1></header>
+<header><small>Estudio &nbsp; / &nbsp; 13</small><h1>Esmeralda</h1></header>
 <nav id="views"><button data-view="0">Cuerpo</button><button data-view="3">Rostro</button><button data-view="4">Espalda</button><button data-view="-1">Mano derecha</button><button data-view="1">Mano izquierda</button><button data-view="2">Pies</button><button data-view="5">Perfil</button><button data-view="6">Plano medio</button></nav>
 <div id="tip">Arrastra para girar<br>Usa la rueda para acercar</div>
-<div id="light"><button id="spin">Giro automático</button><button id="bg">Luz nocturna</button><button id="track" aria-pressed="false">Pista</button><button id="turn">Girar 180°</button><button id="reset">Restablecer</button><button id="png" title="Guardar imagen sin fondo">Guardar PNG</button></div>
+<div id="light"><button id="spin">Giro automático</button><button id="bg">Luz nocturna</button><button id="track" aria-pressed="false">Pista</button><button id="turn">Girar 180°</button><button id="reset">Restablecer</button><button id="png" title="Guardar imagen sin fondo">PNG HD</button><button id="clean">Solo modelo</button></div>
 <footer id="dock">
-<div id="modes"><button data-mode="3">Referencia</button><button data-mode="0">Pose T</button><button data-mode="1">Reposo</button><button data-mode="2">Caminar</button><button data-mode="6">Trotar</button><button data-mode="7">Saltar</button><button data-mode="4">Saludar</button><button data-mode="5">Reverencia</button><button data-mode="8">Victoria</button><button data-mode="9">Secuencia</button></div>
+<div id="modes"><button data-mode="3">Referencia</button><button data-mode="0">Pose T</button><button data-mode="1">Reposo</button><button data-mode="2">Caminar</button><button data-mode="6">Trotar</button><button data-mode="7">Saltar</button><button data-mode="4">Saludar</button><button data-mode="5">Reverencia</button><button data-mode="8">Victoria</button><button data-mode="10">Bailar</button><button data-mode="9">Secuencia</button></div>
 <span id="expr" hidden><label for="smile">Sonrisa</label><input id="smile" type="range" min="0" max="100" value="0"><label for="blink">Cerrar ojos</label><input id="blink" type="range" min="0" max="100" value="0"><label for="wink">Guiño</label><input id="wink" type="range" min="0" max="100" value="0"><label for="brow">Cejas</label><input id="brow" type="range" min="0" max="100" value="0"></span>
 <span id="hand" hidden><label for="curl">Flexión</label><input id="curl" type="range" min="0" max="100" value="0"><label for="spread">Separar</label><input id="spread" type="range" min="0" max="100" value="0"></span>
 <span id="foot" hidden><label for="toes">Elevar dedos</label><input id="toes" type="range" min="0" max="100" value="0"><button id="sand">Ocultar sandalias</button></span>
 <span id="walk" hidden><button id="play" class="primary">Pausar</button><button id="prev" aria-label="Fotograma anterior">‹</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición en la animación"><button id="next" aria-label="Fotograma siguiente">›</button><output id="counter"></output><input type="range" aria-label="Ritmo" min="0.4" max="1.6" step=".1" value="1" id="tempo"><label id="rate">1×</label></span>
-</footer><div id="wait">Cargando a Esmeralda…</div></main><script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=12.1"></script></body></html>
+</footer><button id="backUI" aria-label="Mostrar controles" title="Mostrar controles">☰</button><div id="wait">Cargando a Esmeralda…</div></main><script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=13"></script></body></html>

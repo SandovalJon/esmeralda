@@ -12,7 +12,7 @@ if(!hw||/swiftshader|software|llvmpipe|basic render|warp/i.test(hw)){ $('wait').
 let scene=new T.Scene(),cam=new T.PerspectiveCamera(37,1,.04,100),renderer=new T.WebGLRenderer({canvas:gpuCanvas,context:ctx,antialias:true,alpha:true})
 const shell=$('shell'),stageBox=$('stage'),vv=window.visualViewport
 stageBox.append(renderer.domElement)
-let compact=false,W=0,H=0
+let exporting=false,compact=false,W=0,H=0
 function resize(){
  const width=Math.floor(vv?.width||document.documentElement.clientWidth)
  const height=Math.floor(vv?.height||innerHeight)
@@ -42,7 +42,7 @@ $('fit').onclick=()=>view(focus)
 function shortLabels(){
  viewMenu.value=focus
  motion.value=whole()?(sequence?9:mode):''
- const labels={spin:spin?'Parar giro':'Girar',bg:document.body.classList.contains('dark')?'Día':'Noche',track:'Pista',turn:focus===3?'Ángulo':whole()?'180°':'Voltear',reset:'Inicio',png:'PNG'}
+ const labels={spin:spin?'Parar giro':'Girar',bg:document.body.classList.contains('dark')?'Día':'Noche',track:'Pista',turn:focus===3?'Ángulo':whole()?'180°':'Voltear',reset:'Inicio',png:'PNG',clean:'Ocultar'}
  for(const [id,label] of Object.entries(labels)){
   const b=$(id),n=b.lastChild
   if(!n||n.nodeType!==3)continue
@@ -66,14 +66,14 @@ light(4,6,4,0xffefda,1.78);light(-4,1,3,0xffecd8,.43);light(-3,3,-4,0xb5eeff,2.2
 scene.fog=null
 
 let headBone,sequence=false,index=0
-const reel=[[4,1],[2,3],[6,4],[7,1],[8,1],[5,1],[1,1]]
+const reel=[[4,1],[2,3],[6,4],[7,1],[8,1],[10,2],[5,1],[1,1]]
 let spin=false,faces=[],mode=3,focus=0,yaw=.04,pitch=.035,zoom=1,playing=false,frame=33,last=0,mix,tips=[],digits=[],shoes=[],shown=true,ready=false
 const target=new T.Vector3(),rot=new T.Quaternion(),axis=new T.Vector3(1,0,0)
 const disk=document.createElement('canvas');disk.width=disk.height=256;let c=disk.getContext('2d'),grad=c.createRadialGradient(128,128,0,128,128,128)
 grad.addColorStop(0,'#142224bb');grad.addColorStop(.4,'#14222455');grad.addColorStop(1,'#14222400');c.fillStyle=grad;c.fillRect(0,0,256,256)
 let shadow=new T.Mesh(new T.PlaneGeometry(1.24,.74),new T.MeshBasicMaterial({map:new T.CanvasTexture(disk),transparent:true,opacity:.42,depthWrite:false}))
 shadow.rotation.x=-PI/2;shadow.position.set(0,-.002,.06);scene.add(shadow)
-const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24],7:[445,72],8:[529,78]}
+const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24],7:[445,72],8:[529,78],10:[619,96]}
 const whole=()=>focus===0||focus>=4
 const actions=[],lids=[],contacts=[]
 // Reference marks move opposite to the stride, using the same animation clock.
@@ -142,11 +142,12 @@ function samplePose(f){
 function draw(){
  if(!ready)return
  sizeStage();const ratio=W/H,hand=Math.abs(focus)===1,feet=focus===2,face=focus===3
- const top=compact?3:16
- const base=compact?H-3:$('dock').getBoundingClientRect().top-shell.getBoundingClientRect().top-12
+ const openStage=compact||shell.classList.contains('clean')||exporting
+ const top=openStage?3:16
+ const base=openStage?H-3:$('dock').getBoundingClientRect().top-shell.getBoundingClientRect().top-12
  const usable=max(1,base-top)
- const room=compact?W:max(1,W-2*($('views').offsetLeft+$('views').offsetWidth+10))
- const span=m=>m===8?1.2:m===0?1.94:m===7?1.7:m===6?1.34:m===4?1.12:m===5?1.16:.91
+ const room=openStage?W:max(1,W-2*($('views').offsetLeft+$('views').offsetWidth+10))
+ const span=m=>m===10?1.72:m===8?1.2:m===0?1.94:m===7?1.7:m===6?1.34:m===4?1.12:m===5?1.16:.91
  const weight=blend?smooth(performance.now()-blend.start,0,270):1
  const width=hand?.29:feet?.41:face?.395:focus===6?.92:T.MathUtils.lerp(span(blend?.mode??mode),span(mode),weight)
  const jump=whole()?T.MathUtils.lerp(blend?.mode===7?1:0,mode===7?1:0,weight):0
@@ -178,7 +179,7 @@ function draw(){
  let lid=0
  if(face)lid=Number($('blink').value)/100
  else if(whole()&&ranges[mode]){
-  const beats=mode===7?[[482,485,489]]:mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
+  const beats=mode===10?[[648,651,655]]:mode===7?[[482,485,489]]:mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
   for(const [a,b,c,d=b] of beats)lid=max(lid,smooth(frame,a,b)*(1-smooth(frame,d,c)))
  }
  const wink=face?Number($('wink').value)/100:whole()&&mode===8?smooth(frame,555,559)*(1-smooth(frame,567,572)):0
@@ -209,7 +210,7 @@ function draw(){
  restores.push([o,o.position.clone(),o.quaternion.clone()])
  o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,$('toes').value*.0039))
  }
- for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===8?.86*sin(PI*(frame-529)/78):whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100}
+ for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===10?.56+.12*sin(tau*(frame-619)/96):whole()&&mode===8?.86*sin(PI*(frame-529)/78):whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100}
  renderer.render(scene,cam)
 }
 function withIcons(){
@@ -226,6 +227,7 @@ function withIcons(){
  'M5 8H2l4-4m-4 4 4 4M2 8h13q7 0 7 5t-7 5H8',
  'M4 10a8 8 0 1 1 1 6M4 4v6h6',
  'M3 7h5l2-3h4l2 3h5v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0']
+ paths.push("M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6")
  paths.splice(6,0,'M4 20c4-3 3-5 3-7A7 7 0 1 1 19 9l2 4h-3v4h-5v3','M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14H4ZM8 19v-2a4 4 0 0 1 8 0v2M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0')
  document.querySelectorAll('nav button,#light button').forEach((b,i)=>{
  if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>')
@@ -317,7 +319,19 @@ function step(dir){
  ui();draw()
 }
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+function cleanView(active){
+ shell.classList.toggle('clean',active)
+ ;(active?$('backUI'):$('clean')).focus({preventScroll:true})
+ draw()
+}
+$('clean').onclick=()=>cleanView(true)
+$('backUI').onclick=()=>cleanView(false)
 $('png').onclick=()=>{
+ if(!ready)return
+ const ratio=renderer.getPixelRatio()
+ try{
+ exporting=true
+ renderer.setPixelRatio(min(2560,ctx.getParameter(ctx.MAX_RENDERBUFFER_SIZE))/max(W,H))
  draw()
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
@@ -325,21 +339,26 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V12.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V13.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
+ }finally{
+ exporting=false
+ renderer.setPixelRatio(ratio)
  draw()
+ }
 }
 onkeydown=e=>{
+ if(e.code==='Escape'&&shell.classList.contains('clean'))cleanView(false)
  if(e.target.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.code))step(e.code==='ArrowLeft'?-1:1)
  if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./estudio12.bin')
+ const res=await fetch('./estudio13.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader()
  let size=0
- const total=Number(res.headers.get('content-length'))||9346821
+ const total=Number(res.headers.get('content-length'))||9391685
  const compressed=new ReadableStream({
   async pull(controller){
    const {done,value}=await reader.read()
