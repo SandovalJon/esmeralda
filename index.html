@@ -1,0 +1,26 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explora a Esmeralda en 3D. Gira el modelo, cambia su expresión y reproduce el ciclo de marcha."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23154e43%22/%3E%3Cpath d=%22M32 7L54 28 32 57 10 28Z%22 fill=%22%23b2f5cb%22/%3E%3C/svg%3E"><title>Esmeralda · Estudio 07</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#183931;background:radial-gradient(ellipse at 48% 37%,#fffaf0,#e7eeea 48%,#bbcfc9);font:14px "Segoe UI",sans-serif;user-select:none}canvas{display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+header,nav,footer,#tip,#light{position:fixed}header{top:30px;left:34px}small{font:600 11px 'Segoe UI';letter-spacing:3px;text-transform:uppercase}h1{font:42px Georgia;letter-spacing:-1.4px;margin:4px 0}
+button{background:transparent;color:inherit;border:none;cursor:pointer;font:600 13px 'Segoe UI';padding:11px 14px;border-radius:11px;transition:background .15s}button:hover{background:#89a59833}button.active,button.primary{background:#154e43;color:white}
+nav,footer,#light{background:#ffffffdc;border:1px solid #ffffffad;border-radius:18px;box-shadow:0 6px 32px #16393113;display:flex;gap:4px;padding:6px;align-items:center}
+nav{top:30px;right:32px}footer{bottom:23px;left:50%;transform:translateX(-50%);white-space:nowrap}i{display:block;height:23px;width:1px;background:#d1ded7;margin:0 4px}span{display:flex;gap:6px;align-items:center;font-size:13px;padding:0 7px}input{width:108px;accent-color:#1c7562}#tip{bottom:32px;left:32px;font-size:12px;line-height:1.6}#light{right:32px;bottom:23px}#wait{position:fixed;inset:0;background:#173932;color:white;display:grid;place-items:center}body.dark{background:radial-gradient(ellipse at 48% 43%,#52707e,#18272c 79%)}.dark header,.dark #tip{color:#eaf3ef}[hidden]{display:none!important}
+@media(max-width:1180px){#tip{display:none}nav{top:15px;right:15px}header{left:18px;top:16px}h1{font-size:30px}#light{bottom:88px;right:15px}}
+@media(max-width:870px){header{display:none}footer,nav{width:max-content;max-width:96vw;justify-content:center;flex-wrap:wrap;gap:1px}nav{left:50%;transform:translateX(-50%);top:8px}footer{bottom:8px}button{font-size:12px;padding:9px 8px}#light{display:none}i{display:none}span{font-size:12px}input{width:84px}}
+#light{right:24px;bottom:98px;flex-direction:column}#light button{padding:9px 12px;width:100%}
+@media(max-width:1000px){#light{display:none}footer{bottom:7px}button{padding:9px 10px}}
+@media(max-width:600px){#modes{display:flex;flex-wrap:wrap}#modes button{padding:8px;font-size:11px}nav{max-width:94vw}}
+</style><body>
+<header><small>Estudio &nbsp; / &nbsp; 07</small><h1>Esmeralda</h1></header>
+<nav><button data-view="0">Cuerpo</button><button data-view="3">Rostro</button><button data-view="4">Espalda</button><button data-view="-1">Mano derecha</button><button data-view="1">Mano izquierda</button><button data-view="2">Pies</button></nav>
+<div id="tip">Arrastra para girar<br>Usa la rueda para acercar</div>
+<div id="light"><button id="spin">Giro automático</button><button id="bg">Fondo</button></div>
+<footer>
+<div id="modes"><button data-mode="3">Referencia</button><button data-mode="0">Pose T</button><button data-mode="1">Reposo</button><button data-mode="2">Caminar</button></div>
+<span id="expr" hidden><label for="smile">Sonrisa</label><input id="smile" type="range" min="0" max="100" value="0"><label for="brow">Cejas</label><input id="brow" type="range" min="0" max="100" value="0"></span>
+<span id="hand" hidden><label for="curl">Flexión</label><input id="curl" type="range" min="0" max="100" value="0"></span>
+<span id="foot" hidden><label for="toes">Elevar dedos</label><input id="toes" type="range" min="0" max="100" value="0"><button id="sand">Ocultar sandalias</button></span>
+<span id="walk" hidden><button id="play" class="primary">Pausar</button><input type="range" aria-label="Ritmo" min="0.4" max="1.6" step=".1" value="1" id="tempo"><label id="rate">1×</label></span>
+<button id="turn">Girar 180°</button><i></i><button id="reset">Restablecer</button>
+</footer><div id="wait">Cargando a Esmeralda…</div><script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js"></script></body></html>
