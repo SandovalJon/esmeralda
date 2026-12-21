@@ -42,7 +42,7 @@ $('fit').onclick=()=>view(focus)
 function shortLabels(){
  viewMenu.value=focus
  motion.value=whole()?(sequence?9:mode):''
- const labels={spin:spin?'Parar giro':'Girar',bg:document.body.classList.contains('dark')?'Día':'Noche',track:'Pista',turn:focus===3?'Ángulo':whole()?'180°':'Voltear',reset:'Inicio',png:'PNG',clean:'Ocultar'}
+ const labels={spin:spin?'Parar giro':'Girar',linkPose:'Enlace',bg:lights[(lighting+1)%4][0],track:'Pista',turn:focus===3?'Ángulo':whole()?'180°':'Voltear',reset:'Inicio',png:'PNG',clean:'Ocultar'}
  for(const [id,label] of Object.entries(labels)){
   const b=$(id),n=b.lastChild
   if(!n||n.nodeType!==3)continue
@@ -66,14 +66,14 @@ light(4,6,4,0xffefda,1.78);light(-4,1,3,0xffecd8,.43);light(-3,3,-4,0xb5eeff,2.2
 scene.fog=null
 
 let headBone,sequence=false,index=0
-const reel=[[4,1],[2,3],[6,4],[7,1],[8,1],[10,2],[5,1],[1,1]]
+const reel=[[4,1],[2,3],[6,4],[7,1],[8,1],[10,2],[11,1],[5,1],[1,1]]
 let spin=false,faces=[],mode=3,focus=0,yaw=.04,pitch=.035,zoom=1,playing=false,frame=33,last=0,mix,tips=[],digits=[],shoes=[],shown=true,ready=false
 const target=new T.Vector3(),rot=new T.Quaternion(),axis=new T.Vector3(1,0,0)
 const disk=document.createElement('canvas');disk.width=disk.height=256;let c=disk.getContext('2d'),grad=c.createRadialGradient(128,128,0,128,128,128)
 grad.addColorStop(0,'#142224bb');grad.addColorStop(.4,'#14222455');grad.addColorStop(1,'#14222400');c.fillStyle=grad;c.fillRect(0,0,256,256)
 let shadow=new T.Mesh(new T.PlaneGeometry(1.24,.74),new T.MeshBasicMaterial({map:new T.CanvasTexture(disk),transparent:true,opacity:.42,depthWrite:false}))
 shadow.rotation.x=-PI/2;shadow.position.set(0,-.002,.06);scene.add(shadow)
-const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24],7:[445,72],8:[529,78],10:[619,96]}
+const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24],7:[445,72],8:[529,78],10:[619,96],11:[727,138]}
 const whole=()=>focus===0||focus>=4
 const actions=[],lids=[],contacts=[]
 // Reference marks move opposite to the stride, using the same animation clock.
@@ -147,10 +147,10 @@ function draw(){
  const base=openStage?H-3:$('dock').getBoundingClientRect().top-shell.getBoundingClientRect().top-12
  const usable=max(1,base-top)
  const room=openStage?W:max(1,W-2*($('views').offsetLeft+$('views').offsetWidth+10))
- const span=m=>m===10?1.72:m===8?1.2:m===0?1.94:m===7?1.7:m===6?1.34:m===4?1.12:m===5?1.16:.91
+ const span=m=>m===11?1.96:m===10?1.72:m===8?1.2:m===0?1.94:m===7?1.7:m===6?1.34:m===4?1.12:m===5?1.16:.91
  const weight=blend?smooth(performance.now()-blend.start,0,270):1
  const width=hand?.29:feet?.41:face?.395:focus===6?.92:T.MathUtils.lerp(span(blend?.mode??mode),span(mode),weight)
- const jump=whole()?T.MathUtils.lerp(blend?.mode===7?1:0,mode===7?1:0,weight):0
+ const jump=whole()?T.MathUtils.lerp([7,11].includes(blend?.mode)?1:0,[7,11].includes(mode)?1:0,weight):0
  let height=max((hand?.254:feet?.455:face?.48:focus===6?.84:1.87+.39*jump)*H/usable,width*H/room)/zoom
  // Zoom changes the lens, never the character or the orbit radius.
  const body=whole()&&focus!==6
@@ -179,7 +179,7 @@ function draw(){
  let lid=0
  if(face)lid=Number($('blink').value)/100
  else if(whole()&&ranges[mode]){
-  const beats=mode===10?[[648,651,655]]:mode===7?[[482,485,489]]:mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
+  const beats=mode===11?[[775,781,811,804]]:mode===10?[[648,651,655]]:mode===7?[[482,485,489]]:mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
   for(const [a,b,c,d=b] of beats)lid=max(lid,smooth(frame,a,b)*(1-smooth(frame,d,c)))
  }
  const wink=face?Number($('wink').value)/100:whole()&&mode===8?smooth(frame,555,559)*(1-smooth(frame,567,572)):0
@@ -210,7 +210,7 @@ function draw(){
  restores.push([o,o.position.clone(),o.quaternion.clone()])
  o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,$('toes').value*.0039))
  }
- for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===10?.56+.12*sin(tau*(frame-619)/96):whole()&&mode===8?.86*sin(PI*(frame-529)/78):whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100}
+ for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===11?.42*sin(PI*(frame-727)/138):whole()&&mode===10?.56+.12*sin(tau*(frame-619)/96):whole()&&mode===8?.86*sin(PI*(frame-529)/78):whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100}
  renderer.render(scene,cam)
 }
 function withIcons(){
@@ -228,6 +228,7 @@ function withIcons(){
  'M4 10a8 8 0 1 1 1 6M4 4v6h6',
  'M3 7h5l2-3h4l2 3h5v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0']
  paths.push("M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6")
+ paths.push("M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2")
  paths.splice(6,0,'M4 20c4-3 3-5 3-7A7 7 0 1 1 19 9l2 4h-3v4h-5v3','M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14H4ZM8 19v-2a4 4 0 0 1 8 0v2M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0')
  document.querySelectorAll('nav button,#light button').forEach((b,i)=>{
  if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>')
@@ -284,11 +285,64 @@ $('turn').onclick=()=>{if(focus===3)yaw=Math.abs(yaw)<.2?.69:0
  else if(focus===2){pitch=pitch>0?-1.17:.57;if(pitch<0)sandals(false)}
  else yaw+=PI
  draw()}
-$('bg').onclick=()=>{let dark=document.body.classList.toggle('dark');$('bg').textContent=dark?'Luz de día':'Luz nocturna';scene.children[0].intensity=dark?.92:1.36;scene.children[3].intensity=dark?3.9:2.2;withIcons();shortLabels();draw()}
+const lights=[
+ ['Día',false,0xffefda,0xb5eeff,1.36,1.78,2.2],
+ ['Noche',true,0xe4eeff,0x91e6ff,.92,1.65,3.9],
+ ['Ocaso',false,0xffc386,0xff9455,1.17,2.1,3.6],
+ ['Neón',true,0xd5ccff,0xff65bd,.95,1.89,4.7]
+]
+let lighting=0
+function relight(id){
+ lighting=id
+ const [,dark,key,rim,sky,power,edge]=lights[id]
+ document.body.classList.toggle('dark',dark)
+ document.body.dataset.light=id
+ const [ambient,main,fill,back]=scene.children
+ ambient.intensity=sky
+ main.color.set(key);main.intensity=power
+ fill.color.set(id===3?0x55f9ff:0xffecd8);fill.intensity=id===3?1.17:.43
+ back.color.set(rim);back.intensity=edge
+ $('bg').textContent='Luz · '+lights[(id+1)%4][0]
+ withIcons();shortLabels();draw()
+}
+$('bg').onclick=()=>relight((lighting+1)%4)
+const sliders=['blink','wink','smile','brow','spread','curl','toes','tempo']
+function snapshot(){
+ const values=[focus,mode,frame,yaw%tau,pitch,zoom,lighting,+shown,+runway,cycleIndex%12,travel,...sliders.map(k=>+$(k).value)]
+ return '#pose='+values.map(x=>+x.toFixed(4)).join(',')
+}
+function openPose(){
+ if(!location.hash.startsWith('#pose='))return
+ const data=location.hash.slice(6).split(',').map(Number)
+ const [f,m,t,y,p,z,l,s,r,cycle,road,...controls]=data
+ if(controls.length!==sliders.length||!data.every(Number.isFinite)||
+ ![-1,0,1,2,3,4,5,6].includes(f)||![0,1,2,3,4,5,6,7,8,10,11].includes(m)||
+ ![0,1,2,3].includes(l))return
+ sequence=playing=spin=false;cycleIndex=Math.floor(cycle)%12;travel=road%2;blend=null
+ focus=f;mode=m;pitch=clamp(p,-1.565,1.565);yaw=y%tau;zoom=clamp(z,.4,5)
+ const [start,len]=ranges[m]||[1,0]
+ frame=clamp(t,start,start+len)
+ sliders.forEach((k,i)=>$(k).value=controls[i]);$('tempo').oninput()
+ runway=!!r;$('track').classList.toggle('active',runway);$('track').setAttribute('aria-pressed',String(runway))
+ sandals(!!s);relight(l)
+}
+let messageTimer
+$('linkPose').onclick=async()=>{
+ if(!ready)return
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=14':location.href)
+ url.hash=snapshot()
+ try{
+  await navigator.clipboard.writeText(url.href)
+  $('notice').hidden=false
+  clearTimeout(messageTimer);messageTimer=setTimeout(()=>$('notice').hidden=true,2300)
+ }catch{window.prompt('Copia el enlace de esta pose',url.href)}
+}
+window.addEventListener('hashchange',()=>{if(ready)openPose()})
+
 $('seek').oninput=()=>{blend=null;playing=false;const [a,b]=ranges[mode];frame=a+($('seek').value/1000)*b;ui();draw()}
 $('spin').onclick=()=>{spin=!spin;ui()}
 $('wink').oninput=$('blink').oninput=$('smile').oninput=$('brow').oninput=draw
-$('reset').onclick=()=>{if(document.body.classList.contains('dark'))$('bg').click();blend=null;runway=false;$('track').classList.remove('active');$('track').setAttribute('aria-pressed','false');travel=0;spin=false;mode=3;sequence=false;$('wink').value=0;$('spread').value=0;$('blink').value=$('smile').value=$('brow').value=0;playing=false;$('curl').value=$('toes').value=0;$('tempo').value=1;$('tempo').oninput();sandals(true);view(0)}
+$('reset').onclick=()=>{relight(0);blend=null;runway=false;$('track').classList.remove('active');$('track').setAttribute('aria-pressed','false');travel=0;spin=false;mode=3;sequence=false;$('wink').value=0;$('spread').value=0;$('blink').value=$('smile').value=$('brow').value=0;playing=false;$('curl').value=$('toes').value=0;$('tempo').value=1;$('tempo').oninput();sandals(true);view(0)}
 function reframe(){
  resize()
  if(ready){ui();draw()}
@@ -339,7 +393,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V13.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V14.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  }finally{
@@ -354,11 +408,11 @@ onkeydown=e=>{
  if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./estudio13.bin')
+ const res=await fetch('./estudio14.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader()
  let size=0
- const total=Number(res.headers.get('content-length'))||9391685
+ const total=Number(res.headers.get('content-length'))||9512346
  const compressed=new ReadableStream({
   async pull(controller){
    const {done,value}=await reader.read()
@@ -381,7 +435,7 @@ async function loadModel(){
   const action=mix.clipAction(clip).play()
   action.paused=true;actions.push(action)
  }
- ready=true;$('wait').remove();ui();draw();requestAnimationFrame(tick)
+ ready=true;$('wait').remove();ui();openPose();draw();requestAnimationFrame(tick)
 
 }
 loadModel().catch(e=>{console.error(e);$('wait').textContent='No se pudo cargar el modelo. Actualiza el navegador y vuelve a intentarlo.'})
