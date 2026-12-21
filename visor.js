@@ -36,17 +36,17 @@ const placeholder=new Option('Movimiento','');placeholder.disabled=true;motion.a
 viewMenu.onchange=()=>view(+viewMenu.value)
 motion.onchange=()=>{
  const selected=motion.value;if(!whole())view(0)
- document.querySelector('[data-mode="'+motion.value+'"]').click()
+ document.querySelector('[data-mode="'+selected+'"]').click()
 }
 $('fit').onclick=()=>view(focus)
 function shortLabels(){
  viewMenu.value=focus
- motion.value=whole()?mode:''
- const labels={spin:spin?'Parar giro':'Girar',bg:document.body.classList.contains('dark')?'Día':'Noche',track:'Pista',turn:'Voltear',reset:'Inicio',png:'PNG'}
+ motion.value=whole()?(sequence?9:mode):''
+ const labels={spin:spin?'Parar giro':'Girar',bg:document.body.classList.contains('dark')?'Día':'Noche',track:'Pista',turn:focus===3?'Ángulo':whole()?'180°':'Voltear',reset:'Inicio',png:'PNG'}
  for(const [id,label] of Object.entries(labels)){
   const b=$(id),n=b.lastChild
   if(!n||n.nodeType!==3)continue
-  if(!b.dataset.long||n.nodeValue!==b.dataset.short)b.dataset.long=n.nodeValue
+  if(id==='turn'||!b.dataset.long||n.nodeValue!==b.dataset.short)b.dataset.long=n.nodeValue
   b.dataset.short=label
   b.title=b.ariaLabel=b.dataset.long
   n.nodeValue=compact?label:b.dataset.long
@@ -65,14 +65,16 @@ light(4,6,4,0xffefda,1.78);light(-4,1,3,0xffecd8,.43);light(-3,3,-4,0xb5eeff,2.2
 
 scene.fog=null;cam=new T.OrthographicCamera(-1,1,1,-1,.01,40)
 
+let headBone,sequence=false,index=0
+const reel=[[4,1],[2,3],[6,4],[7,1],[8,1],[5,1],[1,1]]
 let spin=false,faces=[],mode=3,focus=0,yaw=.04,pitch=.035,zoom=1,playing=false,frame=33,last=0,mix,tips=[],digits=[],shoes=[],shown=true,ready=false
 const target=new T.Vector3(),rot=new T.Quaternion(),axis=new T.Vector3(1,0,0)
 const disk=document.createElement('canvas');disk.width=disk.height=256;let c=disk.getContext('2d'),grad=c.createRadialGradient(128,128,0,128,128,128)
 grad.addColorStop(0,'#142224bb');grad.addColorStop(.4,'#14222455');grad.addColorStop(1,'#14222400');c.fillStyle=grad;c.fillRect(0,0,256,256)
 let shadow=new T.Mesh(new T.PlaneGeometry(1.24,.74),new T.MeshBasicMaterial({map:new T.CanvasTexture(disk),transparent:true,opacity:.42,depthWrite:false}))
 shadow.rotation.x=-PI/2;shadow.position.set(0,-.002,.06);scene.add(shadow)
-const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24],7:[445,72]}
-const whole=()=>focus===0||focus===4
+const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24],7:[445,72],8:[529,78]}
+const whole=()=>focus===0||focus>=4
 const actions=[],lids=[],contacts=[]
 // Reference marks move opposite to the stride, using the same animation clock.
 const track=new T.Mesh(new T.PlaneGeometry(3.8,6),new T.ShaderMaterial({
@@ -119,7 +121,7 @@ $('track').onclick=()=>{
  draw()
 }
 function stage(){
- $('track').disabled=!whole();track.visible=runway&&whole()&&pitch>.015
+ $('track').disabled=!whole()||focus===6;track.visible=runway&&focus!==6&&whole()&&pitch>.015
  track.material.uniforms.offset.value=travel
  track.material.uniforms.ink.value.set(document.body.classList.contains('dark')?0x9bdacd:0x287263)
 }
@@ -144,27 +146,37 @@ function draw(){
  const base=compact?H-3:$('dock').getBoundingClientRect().top-shell.getBoundingClientRect().top-12
  const usable=max(1,base-top)
  const room=compact?W:max(1,W-2*($('views').offsetLeft+$('views').offsetWidth+10))
- const span=m=>m===0?1.94:m===7?1.7:m===6?1.34:m===4?1.12:m===5?1.16:.91
+ const span=m=>m===8?1.2:m===0?1.94:m===7?1.7:m===6?1.34:m===4?1.12:m===5?1.16:.91
  const weight=blend?smooth(performance.now()-blend.start,0,270):1
- const width=hand?.29:feet?.41:face?.395:T.MathUtils.lerp(span(blend?.mode??mode),span(mode),weight)
+ const width=hand?.29:feet?.41:face?.395:focus===6?.92:T.MathUtils.lerp(span(blend?.mode??mode),span(mode),weight)
  const jump=whole()?T.MathUtils.lerp(blend?.mode===7?1:0,mode===7?1:0,weight):0
- let height=max((hand?.254:feet?.455:face?.48:1.87+.39*jump)*H/usable,width*H/room)/zoom
+ let height=max((hand?.254:feet?.455:face?.48:focus===6?.84:1.87+.39*jump)*H/usable,width*H/room)/zoom
  const shift=((top+base)/H-1)*height/2
  Object.assign(cam,{left:-height*ratio/2,right:height*ratio/2,top:height/2+shift,bottom:-height/2+shift});cam.updateProjectionMatrix()
+ samplePose(face?81:hand||feet?1:mode===3?81:mode===0?1:frame)
  if(hand)target.set(focus*.78,1.33,.013)
  else if(feet)target.set(0,.10,.09)
  else if(face)target.set(0,1.573,.056)
+ else if(focus===6&&headBone){
+  headBone.getWorldPosition(target)
+  target.y-=.078;target.z+=.034
+  const offset=m=>m===8||m===4?.115:0
+  target.x+=T.MathUtils.lerp(offset(blend?.mode??mode),offset(mode),weight)
+ }
  else target.set(0,.867+.18*jump,0)
  cam.position.set(sin(yaw)*cos(pitch)*4,sin(pitch)*4,cos(yaw)*cos(pitch)*4).add(target);cam.lookAt(target)
- shadow.visible=!hand&&!feet&&!face&&pitch>0
- samplePose(face?81:hand||feet?1:mode===3?81:mode===0?1:frame)
+ shadow.visible=whole()&&focus!==6&&pitch>0
  let lid=0
  if(face)lid=Number($('blink').value)/100
  else if(whole()&&ranges[mode]){
   const beats=mode===7?[[482,485,489]]:mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
   for(const [a,b,c,d=b] of beats)lid=max(lid,smooth(frame,a,b)*(1-smooth(frame,d,c)))
  }
- for(const m of lids)m.morphTargetInfluences[0]=lid
+ const wink=face?Number($('wink').value)/100:whole()&&mode===8?smooth(frame,555,559)*(1-smooth(frame,567,572)):0
+ for(const m of lids){
+  m.morphTargetInfluences[0]=lid
+  if(m.morphTargetInfluences.length>1)m.morphTargetInfluences[1]=wink*(1-lid)
+ }
  for(const [foot,patch] of contacts){
   patch.visible=shadow.visible
   if(!patch.visible)continue
@@ -188,7 +200,7 @@ function draw(){
  restores.push([o,o.position.clone(),o.quaternion.clone()])
  o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,$('toes').value*.0039))
  }
- for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100}
+ for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===8?.86*sin(PI*(frame-529)/78):whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100}
  renderer.render(scene,cam)
 }
 function withIcons(){
@@ -205,6 +217,7 @@ function withIcons(){
  'M5 8H2l4-4m-4 4 4 4M2 8h13q7 0 7 5t-7 5H8',
  'M4 10a8 8 0 1 1 1 6M4 4v6h6',
  'M3 7h5l2-3h4l2 3h5v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0']
+ paths.splice(6,0,'M4 20c4-3 3-5 3-7A7 7 0 1 1 19 9l2 4h-3v4h-5v3','M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14H4ZM8 19v-2a4 4 0 0 1 8 0v2M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0')
  document.querySelectorAll('nav button,#light button').forEach((b,i)=>{
  if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>')
  })
@@ -212,31 +225,44 @@ function withIcons(){
 function ui(){
  $('tip').hidden=!whole()
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',+b.dataset.view===focus))
- document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',+b.dataset.mode===mode))
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',+b.dataset.mode===(sequence?9:mode)))
  $('expr').hidden=focus!==3;$('spin').classList.toggle('active',spin);$('spin').textContent=spin?'Detener giro':'Giro automático';$('walk').hidden=!whole()||!ranges[mode];$('hand').hidden=Math.abs(focus)!==1;$('foot').hidden=focus!==2
- $('modes').hidden=focus!==0&&focus!==4;$('play').textContent=playing?'Pausar':'Reproducir'
+ $('modes').hidden=!whole();$('play').textContent=playing?'Pausar':'Reproducir'
  $('turn').textContent=focus===3?'Tres cuartos':Math.abs(focus)===1?'Voltear':focus===2?'Voltear':'Girar 180°'
  $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias';withIcons();shortLabels()
 }
 function view(f){
- blend=null;focus=f;zoom=1;yaw=f===4?PI:f===2?.37:0;pitch=f===3?.015:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
+ blend=null;focus=f;zoom=1;yaw=f===4?PI:f===5?PI/2:f===2?.37:0;pitch=f===3?.015:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
  spin=false
  ui();draw()
 }
+document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden)draw()})
+function startMode(next){
+ beginBlend();cycleIndex=0;mode=next
+ playing=!!ranges[mode];frame=ranges[mode]?.[0]||1
+ ui();draw()
+}
 function tick(now){
- const dt=Math.min(.1,(now-last)*.001);last=now
+ const dt=last?clamp((now-last)*.001,0,.1):0;last=now
  if(spin)yaw=(yaw+dt*.48)%tau
  if(playing&&whole()){
  const [from,length]=ranges[mode]
  if(mode===2||mode===6)travel=(travel-dt*Number($('tempo').value)*(mode===2?1.01625:1.98))%2
- if(frame-from+30*dt*Number($('tempo').value)>=length)cycleIndex++
+ if(frame-from+30*dt*Number($('tempo').value)>=length){
+  cycleIndex++
+  if(sequence&&cycleIndex>=reel[index][1]){
+   index=(index+1)%reel.length
+   startMode(reel[index][0])
+   requestAnimationFrame(tick);return
+  }
+ }
  frame=from+T.MathUtils.euclideanModulo(frame-from+30*dt*Number($('tempo').value),length)
  }
- if(spin||blend||playing&&whole())draw()
+ if(!document.hidden&&(spin||blend||playing&&whole()))draw()
  requestAnimationFrame(tick)
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(+b.dataset.view))
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{b.blur();zoom=1;beginBlend();cycleIndex=0;mode=+b.dataset.mode;playing=!!ranges[mode];frame=ranges[mode]?.[0]||1;ui();draw()})
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{b.blur();zoom=1;sequence=+b.dataset.mode===9;index=0;startMode(sequence?reel[0][0]:+b.dataset.mode)})
 $('play').onclick=()=>{blend=null;playing=!playing;ui();draw()}
 $('tempo').oninput=()=>$('rate').textContent=(+$('tempo').value).toFixed(1).replace('.',',')+'×'
 $('spread').oninput=$('curl').oninput=$('toes').oninput=draw
@@ -250,8 +276,8 @@ $('turn').onclick=()=>{if(focus===3)yaw=Math.abs(yaw)<.2?.69:0
 $('bg').onclick=()=>{let dark=document.body.classList.toggle('dark');$('bg').textContent=dark?'Luz de día':'Luz nocturna';scene.children[0].intensity=dark?.92:1.36;scene.children[3].intensity=dark?3.9:2.2;withIcons();shortLabels();draw()}
 $('seek').oninput=()=>{blend=null;playing=false;const [a,b]=ranges[mode];frame=a+($('seek').value/1000)*b;ui();draw()}
 $('spin').onclick=()=>{spin=!spin;ui()}
-$('blink').oninput=$('smile').oninput=$('brow').oninput=draw
-$('reset').onclick=()=>{if(document.body.classList.contains('dark'))$('bg').click();blend=null;runway=false;$('track').classList.remove('active');$('track').setAttribute('aria-pressed','false');travel=0;spin=false;mode=3;$('spread').value=0;$('blink').value=$('smile').value=$('brow').value=0;playing=false;$('curl').value=$('toes').value=0;$('tempo').value=1;$('tempo').oninput();sandals(true);view(0)}
+$('wink').oninput=$('blink').oninput=$('smile').oninput=$('brow').oninput=draw
+$('reset').onclick=()=>{if(document.body.classList.contains('dark'))$('bg').click();blend=null;runway=false;$('track').classList.remove('active');$('track').setAttribute('aria-pressed','false');travel=0;spin=false;mode=3;sequence=false;$('wink').value=0;$('spread').value=0;$('blink').value=$('smile').value=$('brow').value=0;playing=false;$('curl').value=$('toes').value=0;$('tempo').value=1;$('tempo').oninput();sandals(true);view(0)}
 function reframe(){
  resize()
  if(ready){ui();draw()}
@@ -290,7 +316,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V11.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V12.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  draw()
@@ -300,24 +326,25 @@ onkeydown=e=>{
  if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./estudio11.bin')
+ const res=await fetch('./estudio12.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
- const reader=res.body.getReader(),chunks=[]
+ const reader=res.body.getReader()
  let size=0
- const total=Number(res.headers.get('content-length'))||14419692
- while(true){
+ const total=Number(res.headers.get('content-length'))||9346821
+ const compressed=new ReadableStream({
+  async pull(controller){
    const {done,value}=await reader.read()
-   if(done)break
-   chunks.push(value);size+=value.byteLength
-   $('wait').textContent='Cargando a Esmeralda · '+Math.min(100,Math.round(size*100/total))+' %'
- }
- $('wait').textContent='Preparando el modelo 3D…'
- const bytes=new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'))
+   if(done){controller.close();$('wait').textContent='Preparando el modelo 3D…';return}
+   size+=value.byteLength;controller.enqueue(value)
+   $('wait').textContent='Cargando a Esmeralda · '+min(100,Math.round(size*100/total))+' %'
+  }
+ })
+ const bytes=compressed.pipeThrough(new DecompressionStream('gzip'))
  const buffer=await new Response(bytes).arrayBuffer()
  const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buffer,'')
  scene.add(g.scene)
  g.scene.traverse(o=>{if(o.morphTargetInfluences)(o.morphTargetDictionary.Parpadeo!==undefined?lids:faces).push(o)
- if(o.isBone)bones.push(o);if(o.isBone&&/^Pie[LR]$/.test(o.name)){
+ if(o.isBone&&o.name==='Cabeza')headBone=o;if(o.isBone)bones.push(o);if(o.isBone&&/^Pie[LR]$/.test(o.name)){
   const patch=shadow.clone();patch.material=shadow.material.clone();patch.scale.set(.165,.57,1)
   contacts.push([o,patch]);scene.add(patch)
  }
