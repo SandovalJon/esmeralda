@@ -26,10 +26,63 @@ const disk=document.createElement('canvas');disk.width=disk.height=256;let c=dis
 grad.addColorStop(0,'#142224bb');grad.addColorStop(.4,'#14222455');grad.addColorStop(1,'#14222400');c.fillStyle=grad;c.fillRect(0,0,256,256)
 let shadow=new T.Mesh(new T.PlaneGeometry(1.24,.74),new T.MeshBasicMaterial({map:new T.CanvasTexture(disk),transparent:true,opacity:.42,depthWrite:false}))
 shadow.rotation.x=-PI/2;shadow.position.set(0,-.002,.06);scene.add(shadow)
-const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96]}
+const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24]}
 const whole=()=>focus===0||focus===4
 const actions=[],lids=[],contacts=[]
+// Reference marks move opposite to the stride, using the same animation clock.
+const track=new T.Mesh(new T.PlaneGeometry(3.8,6),new T.ShaderMaterial({
+ transparent:true,depthWrite:false,uniforms:{offset:{value:0},ink:{value:new T.Color(0x287263)}},
+ vertexShader:`varying vec2 ground;
+ void main(){ground=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 ground;uniform float offset;uniform vec3 ink;
+ void main(){
+ vec2 p=ground; vec2 v=vec2(p.x,p.y-offset);
+ vec2 q=abs(fract(v*4.+.5)-.5)/max(fwidth(v*4.),vec2(.0001));
+ float line=1.-smoothstep(.0,1.1,min(q.x,q.y));
+ float edge=1.-smoothstep(.002,.006,abs(abs(p.x)-.50));
+ float dash=(1.-smoothstep(.021,.025,abs(abs(p.x)-.46)))*(1.-smoothstep(.006,.014,abs(fract(v.y*2.+.5)-.5)));
+ float fog=1.-smoothstep(.27,1.,length(p/vec2(1.8,2.75)));
+ gl_FragColor=vec4(ink,(.20*line+.34*edge+.68*dash)*fog);
+ #include <colorspace_fragment>
+ }`
+}))
+track.rotation.x=-PI/2;track.position.y=-.004;track.visible=false;scene.add(track)
+let cycleIndex=0,runway=false,blend=null,travel=0
+const bones=[],restores=[],reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function beginBlend(){
+ blend=ready&&whole()&&!reduceMotion.matches?{start:performance.now(),from:bones.map(o=>[o.position.clone(),o.quaternion.clone()])}:null
+}
+function restore(){
+ for(const [o,p,q] of restores){o.position.copy(p);o.quaternion.copy(q)}
+ restores.length=0
+}
+function blendPose(){
+ if(!blend)return
+ const f=smooth(performance.now()-blend.start,0,270)
+ if(f>=1){blend=null;return}
+ for(let i=0;i<bones.length;i++){
+  const o=bones[i],[p,q]=blend.from[i]
+  restores.push([o,o.position.clone(),o.quaternion.clone()])
+  o.position.lerp(p,1-f);o.quaternion.slerp(q,1-f)
+ }
+}
+$('track').onclick=()=>{
+ runway=!runway
+ $('track').classList.toggle('active',runway)
+ $('track').setAttribute('aria-pressed',String(runway))
+ if(whole())pitch=runway?.205:.038
+ draw()
+}
+function stage(){
+ $('track').disabled=!whole();track.visible=runway&&whole()&&pitch>.015
+ track.material.uniforms.offset.value=travel
+ track.material.uniforms.ink.value.set(document.body.classList.contains('dark')?0x9bdacd:0x287263)
+}
+
+
 function samplePose(f){
+ restore()
+ stage()
  // Sample independently of previous playback, even after the last frame.
  const time=(Number.isFinite(f)?f:81)/30
  for(const action of actions){
@@ -37,7 +90,7 @@ function samplePose(f){
   action.paused=true
   action.time=clamp(time,0,action.getClip().duration)
  }
- mix.update(0)
+ mix.update(0);blendPose()
 }
 function draw(){
  if(!ready)return
@@ -45,7 +98,7 @@ function draw(){
  const top=innerWidth<=760?$('views').getBoundingClientRect().bottom+9:16
  const base=$('dock').getBoundingClientRect().top-12
  const usable=max(120,base-top)
- let height=max((hand?.254:feet?.455:face?.48:1.86)*innerHeight/usable,(hand?.29:feet?.41:face?.39:mode===0?1.91*(innerWidth>760?innerWidth/(innerWidth-2*($('views').getBoundingClientRect().right+8)):1):mode===4?1.09:mode===5?1.16:.84)/ratio)/zoom
+ let height=max((hand?.254:feet?.455:face?.48:1.86)*innerHeight/usable,(hand?.29:feet?.41:face?.39:mode===0?1.91*(innerWidth>760?innerWidth/(innerWidth-2*($('views').getBoundingClientRect().right+8)):1):mode===4?1.09:mode===5?1.16:mode===6?1.32:.84)/ratio)/zoom
  const shift=((top+base)/innerHeight-1)*height/2
  Object.assign(cam,{left:-height*ratio/2,right:height*ratio/2,top:height/2+shift,bottom:-height/2+shift});cam.updateProjectionMatrix()
  if(hand)target.set(focus*.78,1.33,.013)
@@ -55,7 +108,13 @@ function draw(){
  cam.position.set(sin(yaw)*cos(pitch)*4,sin(pitch)*4,cos(yaw)*cos(pitch)*4).add(target);cam.lookAt(target)
  shadow.visible=!hand&&!feet&&!face&&pitch>0
  samplePose(face?81:hand||feet?1:mode===3?81:mode===0?1:frame)
- if(face)for(const m of lids)m.morphTargetInfluences[0]=Number($('blink').value)/100
+ let lid=0
+ if(face)lid=Number($('blink').value)/100
+ else if(whole()&&ranges[mode]){
+  const beats=mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
+  for(const [a,b,c,d=b] of beats)lid=max(lid,smooth(frame,a,b)*(1-smooth(frame,d,c)))
+ }
+ for(const m of lids)m.morphTargetInfluences[0]=lid
  for(const [foot,patch] of contacts){
   patch.visible=shadow.visible
   if(!patch.visible)continue
@@ -63,11 +122,42 @@ function draw(){
   patch.material.opacity=clamp(.68-(patch.position.y-.105)*5,0,.7)
   patch.position.y=.001;patch.position.z+=.054
  }
+ if(whole()&&ranges[mode])$('counter').textContent=Math.round(frame-ranges[mode][0])+' / '+ranges[mode][1]
  if(whole()&&ranges[mode])$('seek').value=1000*(frame-ranges[mode][0])/ranges[mode][1]
- if(hand)for(let [o,b] of digits)o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,-$('curl').value*(o.name.startsWith('Pulgar')?.0024:.0064)))
- if(feet)for(let [o,b] of tips)o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,$('toes').value*.0039))
+ if(hand)for(let [o,b] of digits){
+  restores.push([o,o.position.clone(),o.quaternion.clone()])
+  const thumb=o.name.startsWith('Pulgar'),side=o.name.endsWith('L')?1:-1
+  const scale=thumb?.35:o.name.includes('2')?1.21:.93
+  o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,-$('curl').value*.009*scale))
+  if(/1[LR]$/.test(o.name)){
+   const a=['Indice','Medio','Anular','Menique','Pulgar'].findIndex(n=>o.name.startsWith(n))
+   o.rotateZ(side*[.18,.055,-.058,-.215,.21][a]*$('spread').value/100)
+  }
+ }
+ if(feet)for(let [o,b] of tips){
+ restores.push([o,o.position.clone(),o.quaternion.clone()])
+ o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,$('toes').value*.0039))
+ }
  for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100}
  renderer.render(scene,cam)
+}
+function withIcons(){
+ const paths=[
+ 'M12 3a2 2 0 1 1-.01 4A2 2 0 0 1 12 3M4 9l8 1 8-1M12 10v4m-4 7 4-7 4 7',
+ 'M4 9V5l4-1M16 4l4 1v4M4 15v4l4 1m8 0 4-1v-4M9 10h.1m6 0h.1M9 15q3 3 6 0',
+ 'M5 9a8 8 0 1 1 1 8M5 4v5h5M12 9v7',
+ 'M7 20l-4-8q0-3 3 0l1 2V6q1-3 3 0v5-8q2-2 3 0v8-6q2-2 3 0v7-4q2-2 3 0v7l-2 5Z',
+ 'M17 20l4-8q0-3-3 0l-1 2V6q-1-3-3 0v5-8q-2-2-3 0v8-6q-2-2-3 0v7-4q-2-2-3 0v7l2 5Z',
+ 'M5 12C2 7 6 1 9 4s0 6 0 8ZM5 15h4q0 6-4 2ZM15 16c-1-3-4-7 0-9s6 5 4 9ZM15 19h4q-1 5-4 2Z',
+ 'M8 6C-1 8 1 17 12 17s14-9 4-11M9 14l3 3-3 3M12 3v9',
+ 'M20 14A8.6 8.6 0 0 1 10 4 8.7 8.7 0 1 0 20 14Z',
+ 'M3 17 7 6h10l4 11H3M5 12h14M12 6v11',
+ 'M5 8H2l4-4m-4 4 4 4M2 8h13q7 0 7 5t-7 5H8',
+ 'M4 10a8 8 0 1 1 1 6M4 4v6h6',
+ 'M3 7h5l2-3h4l2 3h5v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0']
+ document.querySelectorAll('nav button,#light button').forEach((b,i)=>{
+ if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>')
+ })
 }
 function ui(){
  $('tip').hidden=!whole()
@@ -76,28 +166,30 @@ function ui(){
  $('expr').hidden=focus!==3;$('spin').classList.toggle('active',spin);$('spin').textContent=spin?'Detener giro':'Giro automático';$('walk').hidden=!whole()||!ranges[mode];$('hand').hidden=Math.abs(focus)!==1;$('foot').hidden=focus!==2
  $('modes').hidden=focus!==0&&focus!==4;$('play').textContent=playing?'Pausar':'Reproducir'
  $('turn').textContent=focus===3?'Tres cuartos':Math.abs(focus)===1?'Voltear':focus===2?'Voltear':'Girar 180°'
- $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias'
+ $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias';withIcons()
 }
 function view(f){
- focus=f;zoom=1;yaw=f===4?PI:f===2?.37:0;pitch=f===3?.015:f===2?.57:Math.abs(f)===1?1.24:.038
+ blend=null;focus=f;zoom=1;yaw=f===4?PI:f===2?.37:0;pitch=f===3?.015:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
  spin=false
  ui();draw()
 }
 function tick(now){
  const dt=Math.min(.1,(now-last)*.001);last=now
- if(spin)yaw+=dt*.48
+ if(spin)yaw=(yaw+dt*.48)%tau
  if(playing&&whole()){
  const [from,length]=ranges[mode]
+ if(mode===2||mode===6)travel=(travel-dt*Number($('tempo').value)*(mode===2?1.01625:1.98))%2
+ if(frame-from+30*dt*Number($('tempo').value)>=length)cycleIndex++
  frame=from+T.MathUtils.euclideanModulo(frame-from+30*dt*Number($('tempo').value),length)
  }
- if(spin||playing&&whole())draw()
+ if(spin||blend||playing&&whole())draw()
  requestAnimationFrame(tick)
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(+b.dataset.view))
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{b.blur();mode=+b.dataset.mode;playing=!!ranges[mode];frame=ranges[mode]?.[0]||1;ui();draw()})
-$('play').onclick=()=>{playing=!playing;ui();draw()}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{b.blur();beginBlend();cycleIndex=0;mode=+b.dataset.mode;playing=!!ranges[mode];frame=ranges[mode]?.[0]||1;ui();draw()})
+$('play').onclick=()=>{blend=null;playing=!playing;ui();draw()}
 $('tempo').oninput=()=>$('rate').textContent=(+$('tempo').value).toFixed(1).replace('.',',')+'×'
-$('curl').oninput=$('toes').oninput=draw
+$('spread').oninput=$('curl').oninput=$('toes').oninput=draw
 function sandals(v){shown=v;shoes.forEach(o=>o.visible=v);ui();draw()}
 $('sand').onclick=()=>sandals(!shown)
 $('turn').onclick=()=>{if(focus===3)yaw=Math.abs(yaw)<.2?.69:0
@@ -105,11 +197,11 @@ $('turn').onclick=()=>{if(focus===3)yaw=Math.abs(yaw)<.2?.69:0
  else if(focus===2){pitch=pitch>0?-1.17:.57;if(pitch<0)sandals(false)}
  else yaw+=PI
  draw()}
-$('bg').onclick=()=>{let dark=document.body.classList.toggle('dark');$('bg').textContent=dark?'Luz de día':'Luz nocturna';scene.children[0].intensity=dark?.92:1.36;scene.children[3].intensity=dark?3.9:2.2;draw()}
-$('seek').oninput=()=>{playing=false;const [a,b]=ranges[mode];frame=a+($('seek').value/1000)*b;ui();draw()}
+$('bg').onclick=()=>{let dark=document.body.classList.toggle('dark');$('bg').textContent=dark?'Luz de día':'Luz nocturna';scene.children[0].intensity=dark?.92:1.36;scene.children[3].intensity=dark?3.9:2.2;withIcons();draw()}
+$('seek').oninput=()=>{blend=null;playing=false;const [a,b]=ranges[mode];frame=a+($('seek').value/1000)*b;ui();draw()}
 $('spin').onclick=()=>{spin=!spin;ui()}
 $('blink').oninput=$('smile').oninput=$('brow').oninput=draw
-$('reset').onclick=()=>{if(document.body.classList.contains('dark'))$('bg').click();spin=false;mode=3;$('blink').value=$('smile').value=$('brow').value=0;playing=false;$('curl').value=$('toes').value=0;$('tempo').value=1;$('tempo').oninput();sandals(true);view(0)}
+$('reset').onclick=()=>{if(document.body.classList.contains('dark'))$('bg').click();blend=null;runway=false;$('track').classList.remove('active');$('track').setAttribute('aria-pressed','false');travel=0;spin=false;mode=3;$('spread').value=0;$('blink').value=$('smile').value=$('brow').value=0;playing=false;$('curl').value=$('toes').value=0;$('tempo').value=1;$('tempo').oninput();sandals(true);view(0)}
 onresize=()=>{resize();draw()}
 const pts=new Map()
 function distance(){let [a,b]=pts.values();return max(1,Math.hypot(a.x-b.x,a.y-b.y))}
@@ -126,20 +218,20 @@ gpuCanvas.ondblclick=()=>view(focus)
 gpuCanvas.onwheel=e=>{zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.4,5);draw()}
 function step(dir){
  if(!whole()||!ranges[mode])return
- playing=false
+ blend=null;playing=false
  const [a,b]=ranges[mode];frame=a+T.MathUtils.euclideanModulo(Math.round(frame-a)+dir,b)
  ui();draw()
 }
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
 $('png').onclick=()=>{
  draw()
- shadow.visible=false
+ shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V9.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V10.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  draw()
@@ -149,11 +241,11 @@ onkeydown=e=>{
  if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./estudio9.bin')
+ const res=await fetch('./estudio10.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader(),chunks=[]
  let size=0
- const total=Number(res.headers.get('content-length'))||14089390
+ const total=Number(res.headers.get('content-length'))||14315732
  while(true){
    const {done,value}=await reader.read()
    if(done)break
@@ -166,7 +258,7 @@ async function loadModel(){
  const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buffer,'')
  scene.add(g.scene)
  g.scene.traverse(o=>{if(o.morphTargetInfluences)(o.morphTargetDictionary.Parpadeo!==undefined?lids:faces).push(o)
- if(o.isBone&&/^Pie[LR]$/.test(o.name)){
+ if(o.isBone)bones.push(o);if(o.isBone&&/^Pie[LR]$/.test(o.name)){
   const patch=shadow.clone();patch.material=shadow.material.clone();patch.scale.set(.165,.57,1)
   contacts.push([o,patch]);scene.add(patch)
  }
