@@ -66,14 +66,14 @@ light(4,6,4,0xffefda,1.78);light(-4,1,3,0xffecd8,.43);light(-3,3,-4,0xb5eeff,2.2
 scene.fog=null
 
 let headBone,sequence=false,index=0
-const reel=[[4,1],[2,3],[6,4],[7,1],[8,1],[10,2],[11,1],[12,1],[5,1],[1,1]]
+const reel=[[4,1],[2,3],[6,4],[7,1],[8,1],[10,2],[11,1],[12,1],[13,1],[5,1],[1,1]]
 let spin=false,faces=[],mode=3,focus=0,yaw=.04,pitch=.035,zoom=1,playing=false,frame=33,last=0,mix,tips=[],digits=[],shoes=[],shown=true,ready=false
 const target=new T.Vector3(),rot=new T.Quaternion(),axis=new T.Vector3(1,0,0)
 const disk=document.createElement('canvas');disk.width=disk.height=256;let c=disk.getContext('2d'),grad=c.createRadialGradient(128,128,0,128,128,128)
 grad.addColorStop(0,'#142224bb');grad.addColorStop(.4,'#14222455');grad.addColorStop(1,'#14222400');c.fillStyle=grad;c.fillRect(0,0,256,256)
 let shadow=new T.Mesh(new T.PlaneGeometry(1.24,.74),new T.MeshBasicMaterial({map:new T.CanvasTexture(disk),transparent:true,opacity:.42,depthWrite:false}))
 shadow.rotation.x=-PI/2;shadow.position.set(0,-.002,.06);scene.add(shadow)
-const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24],7:[445,72],8:[529,78],10:[619,96],11:[727,138],12:[877,108]}
+const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24],7:[445,72],8:[529,78],10:[619,96],11:[727,138],12:[877,108],13:[997,90]}
 const whole=()=>focus===0||focus>=4
 const actions=[],lids=[],contacts=[]
 // Reference marks move opposite to the stride, using the same animation clock.
@@ -94,6 +94,7 @@ const track=new T.Mesh(new T.PlaneGeometry(3.8,6),new T.ShaderMaterial({
  }`
 }))
 track.rotation.x=-PI/2;track.position.y=-.004;track.visible=false;scene.add(track)
+let panX=0,panY=0,frameCenter=0,frameRoom=1
 let cycleIndex=0,runway=false,blend=null,travel=0
 const bones=[],restores=[],reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
 function beginBlend(){
@@ -147,14 +148,14 @@ function draw(){
  const base=openStage?H-3:$('dock').getBoundingClientRect().top-shell.getBoundingClientRect().top-12
  const usable=max(1,base-top)
  const room=openStage?W:max(1,W-2*($('views').offsetLeft+$('views').offsetWidth+10))
- const span=m=>m===12?1.14:m===11?1.96:m===10?1.72:m===8?1.2:m===0?1.94:m===7?1.7:m===6?1.34:m===4?1.12:m===5?1.16:.91
+ const span=m=>m===13?1.32:m===12?1.14:m===11?1.96:m===10?1.72:m===8?1.2:m===0?1.94:m===7?1.7:m===6?1.34:m===4?1.12:m===5?1.16:.91
  const weight=blend?smooth(performance.now()-blend.start,0,270):1
  const width=hand?.29:feet?.41:face?.395:focus===6?.92:T.MathUtils.lerp(span(blend?.mode??mode),span(mode),weight)
  const jump=whole()?T.MathUtils.lerp([7,11].includes(blend?.mode)?1:0,[7,11].includes(mode)?1:0,weight):0
  let height=max((hand?.254:feet?.455:face?.48:focus===6?.84:1.87+.39*jump)*H/usable,width*H/room)/zoom
  // Keep a square envelope for the overhead orbit, including outstretched arms.
  if(focus===7){
-  const bounds=m=>m===3?.92:m===1?.94:m===0||m===11?1.99:m===4||m===8?1.55:m===7?2.09:m===10?1.82:m===6?1.41:1.27
+  const bounds=m=>m===3?.92:m===1?.94:m===0||m===11?1.99:m===4||m===8||m===13?1.6:m===7?2.09:m===10?1.82:m===6?1.41:1.27
   const box=T.MathUtils.lerp(bounds(blend?.mode??mode),bounds(mode),weight)
   const overhead=smooth(pitch,.72,1.39)
   const extent=max(box,1.87+.39*jump)
@@ -170,7 +171,8 @@ function draw(){
  cam.fov=T.MathUtils.radToDeg(2*Math.atan(height/(2*distance)))
  // Center the projected body between the controls, including at oblique angles.
  const shift=(top+base-H)/2+H*center/height
- cam.setViewOffset(W,H,0,-shift,W,H)
+ frameCenter=(top+base)/2;frameRoom=usable
+ cam.setViewOffset(W,H,-panX*W,-shift-panY*usable,W,H)
  samplePose(face?81:hand||feet?1:mode===3?81:mode===0?1:frame)
  if(hand)target.set(focus*.78,1.33,.013)
  else if(feet)target.set(0,.10,.09)
@@ -178,7 +180,7 @@ function draw(){
  else if(focus===6&&headBone){
   headBone.getWorldPosition(target)
   target.y-=.078;target.z+=.034
-  const offset=m=>m===8||m===4?.115:0
+  const offset=m=>m===13?.14:m===8||m===4?.115:0
   target.x+=T.MathUtils.lerp(offset(blend?.mode??mode),offset(mode),weight)
  }
  else target.set(0,.867+.18*jump,0)
@@ -187,7 +189,7 @@ function draw(){
  let lid=0
  if(face)lid=Number($('blink').value)/100
  else if(whole()&&ranges[mode]){
-  const beats=mode===12?[[888,891,895],[941,944,948]]:mode===11?[[775,781,811,804]]:mode===10?[[648,651,655]]:mode===7?[[482,485,489]]:mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
+  const beats=mode===13?[[1008,1011,1015]]:mode===12?[[888,891,895],[941,944,948]]:mode===11?[[775,781,811,804]]:mode===10?[[648,651,655]]:mode===7?[[482,485,489]]:mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
   for(const [a,b,c,d=b] of beats)lid=max(lid,smooth(frame,a,b)*(1-smooth(frame,d,c)))
  }
  const wink=face?Number($('wink').value)/100:whole()&&mode===8?smooth(frame,555,559)*(1-smooth(frame,567,572)):0
@@ -219,7 +221,7 @@ function draw(){
  o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,$('toes').value*.0039))
  }
  const smirk=max(+$('smirk').value/100,whole()&&mode===12?smooth(frame,887,913)*(1-smooth(frame,944,985)):0)
- for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===11?.42*sin(PI*(frame-727)/138):whole()&&mode===10?.56+.12*sin(tau*(frame-619)/96):whole()&&mode===8?.86*sin(PI*(frame-529)/78):whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100
+ for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===13?.64*sin(PI*(frame-997)/90):whole()&&mode===11?.42*sin(PI*(frame-727)/138):whole()&&mode===10?.56+.12*sin(tau*(frame-619)/96):whole()&&mode===8?.86*sin(PI*(frame-529)/78):whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100
   // Leave room for the raised corner when combining both smiles.
   m.morphTargetInfluences[0]*=1-.56*smirk
   m.morphTargetInfluences[1]*=1-.48*smirk
@@ -259,7 +261,7 @@ function ui(){
  $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias';withIcons();shortLabels()
 }
 function view(f){
- blend=null;focus=f;zoom=1;yaw=f===4?PI:f===5?PI/2:f===2?.37:0;pitch=f===7?1.39:f===3?.015:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
+ panX=panY=0;blend=null;focus=f;zoom=1;yaw=f===4?PI:f===5?PI/2:f===2?.37:0;pitch=f===7?1.39:f===3?.015:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
  spin=false
  ui();draw()
 }
@@ -289,7 +291,7 @@ function tick(now){
  requestAnimationFrame(tick)
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(+b.dataset.view))
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{b.blur();zoom=1;sequence=+b.dataset.mode===9;index=0;startMode(sequence?reel[0][0]:+b.dataset.mode)})
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{b.blur();panX=panY=0;zoom=1;sequence=+b.dataset.mode===9;index=0;startMode(sequence?reel[0][0]:+b.dataset.mode)})
 $('play').onclick=()=>{blend=null;playing=!playing;ui();draw()}
 $('tempo').oninput=()=>$('rate').textContent=(+$('tempo').value).toFixed(1).replace('.',',')+'×'
 $('spread').oninput=$('curl').oninput=$('toes').oninput=draw
@@ -323,7 +325,7 @@ function relight(id){
 $('bg').onclick=()=>relight((lighting+1)%4)
 const sliders=['blink','wink','smile','brow','spread','curl','toes','tempo','smirk']
 function snapshot(){
- const values=[focus,mode,frame,yaw%tau,pitch,zoom,lighting,+shown,+runway,cycleIndex%12,travel,...sliders.map(k=>+$(k).value)]
+ const values=[focus,mode,frame,yaw%tau,pitch,zoom,lighting,+shown,+runway,cycleIndex%12,travel,...sliders.map(k=>+$(k).value),panX,panY]
  return '#pose='+values.map(x=>+x.toFixed(4)).join(',')
 }
 function openPose(){
@@ -331,11 +333,13 @@ function openPose(){
  const data=location.hash.slice(6).split(',').map(Number)
  const [f,m,t,y,p,z,l,s,r,cycle,road,...controls]=data
  if(controls.length===8)controls.push(0) // Links made in V14 and V15
+ const offset=controls.length===sliders.length+2?controls.splice(-2):[0,0]
  if(controls.length!==sliders.length||!data.every(Number.isFinite)||
- ![-1,0,1,2,3,4,5,6,7].includes(f)||![0,1,2,3,4,5,6,7,8,10,11,12].includes(m)||
+ ![-1,0,1,2,3,4,5,6,7].includes(f)||![0,1,2,3,4,5,6,7,8,10,11,12,13].includes(m)||
  ![0,1,2,3].includes(l))return
  sequence=playing=spin=false;cycleIndex=Math.floor(cycle)%12;travel=road%2;blend=null
  focus=f;mode=m;pitch=clamp(p,-1.565,1.565);yaw=y%tau;zoom=clamp(z,.4,5)
+ panX=clamp(offset[0],-panLimit(),panLimit());panY=clamp(offset[1],-panLimit(),panLimit())
  const [start,len]=ranges[m]||[1,0]
  frame=clamp(t,start,start+len)
  sliders.forEach((k,i)=>$(k).value=controls[i]);$('tempo').oninput()
@@ -345,7 +349,7 @@ function openPose(){
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=16':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=17':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -370,18 +374,46 @@ new ResizeObserver(()=>draw()).observe(stageBox)
 window.addEventListener('pageshow',reframe)
 
 const pts=new Map()
-function distance(){let [a,b]=pts.values();return max(1,Math.hypot(a.x-b.x,a.y-b.y))}
-gpuCanvas.onpointerdown=e=>{gpuCanvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)}
+function pair(){
+ const [a,b]=pts.values()
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+}
+function panLimit(){return .34+.51*max(0,zoom-1)}
+function adjustFrame(from,to,ratio){
+ const rect=gpuCanvas.getBoundingClientRect()
+ const x=rect.left+W/2,y=rect.top+frameCenter
+ const scale=clamp(zoom*ratio,.4,5)/zoom
+ zoom*=scale
+ const bound=panLimit()
+ panX=clamp(panX*scale+((to.x-x)-(from.x-x)*scale)/W,-bound,bound)
+ panY=clamp(panY*scale+((to.y-y)-(from.y-y)*scale)/frameRoom,-bound,bound)
+}
+gpuCanvas.oncontextmenu=e=>e.preventDefault()
+gpuCanvas.onpointerdown=e=>{
+ if(pts.size>=2)return
+ gpuCanvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)
+}
 gpuCanvas.onpointerup=gpuCanvas.onpointercancel=gpuCanvas.onlostpointercapture=e=>pts.delete(e.pointerId)
+window.addEventListener('blur',()=>pts.clear())
 gpuCanvas.onpointermove=e=>{
  const p=pts.get(e.pointerId);if(!p)return
- const d=pts.size===2?distance():0;pts.set(e.pointerId,e)
- if(d)zoom=clamp(zoom*distance()/d,.4,5)
+ const prev=pts.size===2?pair():null
+ pts.set(e.pointerId,e)
+ if(prev){
+  const now=pair()
+  adjustFrame(prev,now,now.d/prev.d)
+ }else if(e.shiftKey||(e.buttons&2))adjustFrame(p,e,1)
  else{yaw-=.009*(e.x-p.x);pitch=clamp(pitch+.008*(e.y-p.y),-1.565,1.565)}
  draw()
 }
 gpuCanvas.ondblclick=()=>view(focus)
-gpuCanvas.onwheel=e=>{zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.4,5);draw()}
+gpuCanvas.onwheel=e=>{
+ e.preventDefault()
+ adjustFrame(e,e,Math.exp(-e.deltaY*(e.deltaMode===1?.035:.001)))
+ draw()
+}
+
+
 function step(dir){
  if(!whole()||!ranges[mode])return
  blend=null;playing=false
@@ -409,7 +441,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V16.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V17.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  }finally{
@@ -424,11 +456,11 @@ onkeydown=e=>{
  if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./estudio16.bin')
+ const res=await fetch('./estudio17.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader()
  let size=0
- const total=Number(res.headers.get('content-length'))||10087574
+ const total=Number(res.headers.get('content-length'))||10146498
  const compressed=new ReadableStream({
   async pull(controller){
    const {done,value}=await reader.read()
