@@ -63,7 +63,7 @@ scene.add(new T.HemisphereLight(0xfffaff,0xffe4dd,1.36))
 function light(x,y,z,col,intensity){let l=new T.DirectionalLight(col,intensity);l.position.set(x,y,z);scene.add(l)}
 light(4,6,4,0xffefda,1.78);light(-4,1,3,0xffecd8,.43);light(-3,3,-4,0xb5eeff,2.2)
 
-scene.fog=null;cam=new T.OrthographicCamera(-1,1,1,-1,.01,40)
+scene.fog=null
 
 let headBone,sequence=false,index=0
 const reel=[[4,1],[2,3],[6,4],[7,1],[8,1],[5,1],[1,1]]
@@ -151,8 +151,17 @@ function draw(){
  const width=hand?.29:feet?.41:face?.395:focus===6?.92:T.MathUtils.lerp(span(blend?.mode??mode),span(mode),weight)
  const jump=whole()?T.MathUtils.lerp(blend?.mode===7?1:0,mode===7?1:0,weight):0
  let height=max((hand?.254:feet?.455:face?.48:focus===6?.84:1.87+.39*jump)*H/usable,width*H/room)/zoom
- const shift=((top+base)/H-1)*height/2
- Object.assign(cam,{left:-height*ratio/2,right:height*ratio/2,top:height/2+shift,bottom:-height/2+shift});cam.updateProjectionMatrix()
+ // Zoom changes the lens, never the character or the orbit radius.
+ const body=whole()&&focus!==6
+ const distance=body?4.15:focus===6?2.8:feet?1.7:1.45
+ const half=body?.87+.18*jump:0
+ const depth=half*sin(pitch)/distance
+ const center=half*cos(pitch)*depth/(1-depth*depth)-(body?.045:0)*cos(pitch)
+ height*=body?1.075:1.065
+ cam.fov=T.MathUtils.radToDeg(2*Math.atan(height/(2*distance)))
+ // Center the projected body between the controls, including at oblique angles.
+ const shift=(top+base-H)/2+H*center/height
+ cam.setViewOffset(W,H,0,-shift,W,H)
  samplePose(face?81:hand||feet?1:mode===3?81:mode===0?1:frame)
  if(hand)target.set(focus*.78,1.33,.013)
  else if(feet)target.set(0,.10,.09)
@@ -164,7 +173,7 @@ function draw(){
   target.x+=T.MathUtils.lerp(offset(blend?.mode??mode),offset(mode),weight)
  }
  else target.set(0,.867+.18*jump,0)
- cam.position.set(sin(yaw)*cos(pitch)*4,sin(pitch)*4,cos(yaw)*cos(pitch)*4).add(target);cam.lookAt(target)
+ cam.position.set(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)).multiplyScalar(distance).add(target);cam.lookAt(target)
  shadow.visible=whole()&&focus!==6&&pitch>0
  let lid=0
  if(face)lid=Number($('blink').value)/100
