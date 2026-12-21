@@ -1,3 +1,4 @@
+import {MeshoptDecoder} from 'meshopt'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -25,48 +26,57 @@ const disk=document.createElement('canvas');disk.width=disk.height=256;let c=dis
 grad.addColorStop(0,'#142224bb');grad.addColorStop(.4,'#14222455');grad.addColorStop(1,'#14222400');c.fillStyle=grad;c.fillRect(0,0,256,256)
 let shadow=new T.Mesh(new T.PlaneGeometry(1.24,.74),new T.MeshBasicMaterial({map:new T.CanvasTexture(disk),transparent:true,opacity:.42,depthWrite:false}))
 shadow.rotation.x=-PI/2;shadow.position.set(0,-.002,.06);scene.add(shadow)
+const ranges={1:[97,120],2:[33,32],4:[229,60]}
+const whole=()=>focus===0||focus===4
 function draw(){
  if(!ready)return
  const ratio=innerWidth/innerHeight,hand=Math.abs(focus)===1,feet=focus===2,face=focus===3
- let height=hand?.245:feet?.532:face?.474:2.29
- if(!hand&&!feet&&!face&&innerWidth<550)height*=1.12; height*=max(1,(hand?1.4:feet?1.04:face?.84:mode===0?.89:.48)/ratio)/zoom
- if(innerHeight<600)height*=1.19
- if(innerWidth<580)height*=1.08
- Object.assign(cam,{left:-height*ratio/2,right:height*ratio/2,top:height/2,bottom:-height/2});cam.updateProjectionMatrix()
+ const top=innerWidth<=760?$('views').getBoundingClientRect().bottom+9:16
+ const base=$('dock').getBoundingClientRect().top-12
+ const usable=max(120,base-top)
+ let height=max((hand?.254:feet?.455:face?.48:1.86)*innerHeight/usable,(hand?.29:feet?.41:face?.39:mode===0?1.91*(innerWidth>760?innerWidth/(innerWidth-2*($('views').getBoundingClientRect().right+8)):1):mode===4?1.09:.84)/ratio)/zoom
+ const shift=((top+base)/innerHeight-1)*height/2
+ Object.assign(cam,{left:-height*ratio/2,right:height*ratio/2,top:height/2+shift,bottom:-height/2+shift});cam.updateProjectionMatrix()
  if(hand)target.set(focus*.78,1.33,.013)
  else if(feet)target.set(0,.10,.09)
  else if(face)target.set(0,1.573,.056)
  else target.set(0,.867,0)
  cam.position.set(sin(yaw)*cos(pitch)*4,sin(pitch)*4,cos(yaw)*cos(pitch)*4).add(target);cam.lookAt(target)
  shadow.visible=!hand&&!feet&&!face&&pitch>0
- mix.setTime((mode===3?80.999:mode===2?frame:mode===1?17:1)/30)
+ mix.setTime((face?81:hand||feet?1:mode===3?81:mode===0?1:frame)/30)
+ if(whole()&&ranges[mode])$('seek').value=1000*(frame-ranges[mode][0])/ranges[mode][1]
  if(hand)for(let [o,b] of digits)o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,-$('curl').value*(o.name.startsWith('Pulgar')?.0024:.0064)))
  if(feet)for(let [o,b] of tips)o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,$('toes').value*.0039))
- for(let m of faces){m.morphTargetInfluences[0]=+$('smile').value/100;m.morphTargetInfluences[1]=+$('brow').value/100}
+ for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100}
  renderer.render(scene,cam)
 }
 function ui(){
+ tip.hidden=!whole()
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',+b.dataset.view===focus))
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',+b.dataset.mode===mode))
- $('expr').hidden=focus!==3;$('spin').classList.toggle('active',spin);$('spin').textContent=spin?'Detener giro':'Giro automático';$('walk').hidden=mode!==2;$('hand').hidden=Math.abs(focus)!==1;$('foot').hidden=focus!==2
- $('modes').hidden=focus!==0&&focus!==4;$('play').textContent=playing?'Pausar':'Continuar'
+ $('expr').hidden=focus!==3;$('spin').classList.toggle('active',spin);$('spin').textContent=spin?'Detener giro':'Giro automático';$('walk').hidden=!whole()||!ranges[mode];$('hand').hidden=Math.abs(focus)!==1;$('foot').hidden=focus!==2
+ $('modes').hidden=focus!==0&&focus!==4;$('play').textContent=playing?'Pausar':'Reproducir'
  $('turn').textContent=focus===3?'Tres cuartos':Math.abs(focus)===1?'Voltear':focus===2?'Voltear':'Girar 180°'
  $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias'
 }
 function view(f){
  focus=f;zoom=1;yaw=f===4?PI:f===2?.37:0;pitch=f===3?.015:f===2?.57:Math.abs(f)===1?1.24:.038
- if(Math.abs(f)===1||f===2||f===3){mode=f===3?3:0;playing=false}
+ spin=false
  ui();draw()
 }
 function tick(now){
  const dt=Math.min(.1,(now-last)*.001);last=now
- if(spin){yaw+=dt*.48;if(!playing)draw()}
- if(playing&&mode===2){frame=33+(frame-33+30*dt*Number($('tempo').value))%32;draw()}
+ if(spin)yaw+=dt*.48
+ if(playing&&whole()){
+ const [from,length]=ranges[mode]
+ frame=from+(frame-from+30*dt*Number($('tempo').value))%length
+ }
+ if(spin||playing&&whole())draw()
  requestAnimationFrame(tick)
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(+b.dataset.view))
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=+b.dataset.mode;playing=mode===2;frame=33;ui();draw()})
-$('play').onclick=()=>{playing=!playing;ui()}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{b.blur();mode=+b.dataset.mode;playing=!!ranges[mode];frame=ranges[mode]?.[0]||1;ui();draw()})
+$('play').onclick=()=>{playing=!playing;ui();draw()}
 $('tempo').oninput=()=>$('rate').textContent=(+$('tempo').value).toFixed(1).replace('.',',')+'×'
 $('curl').oninput=$('toes').oninput=draw
 function sandals(v){shown=v;shoes.forEach(o=>o.visible=v);ui();draw()}
@@ -76,22 +86,33 @@ $('turn').onclick=()=>{if(focus===3)yaw=Math.abs(yaw)<.2?.69:0
  else if(focus===2){pitch=pitch>0?-1.17:.57;if(pitch<0)sandals(false)}
  else yaw+=PI
  draw()}
-$('bg').onclick=()=>document.body.classList.toggle('dark')
+$('bg').onclick=()=>{let dark=document.body.classList.toggle('dark');$('bg').textContent=dark?'Luz de día':'Luz nocturna';scene.children[0].intensity=dark?.92:1.36;scene.children[3].intensity=dark?3.9:2.2;draw()}
+$('seek').oninput=()=>{playing=false;const [a,b]=ranges[mode];frame=a+min(.9999,$('seek').value/1000)*b;ui();draw()}
 $('spin').onclick=()=>{spin=!spin;ui()}
 $('smile').oninput=$('brow').oninput=draw
-$('reset').onclick=()=>{spin=false;mode=3;$('smile').value=$('brow').value=0;playing=false;$('curl').value=$('toes').value=0;$('tempo').value=1;$('tempo').oninput();sandals(true);view(0)}
+$('reset').onclick=()=>{if(document.body.classList.contains('dark'))$('bg').click();spin=false;mode=3;$('smile').value=$('brow').value=0;playing=false;$('curl').value=$('toes').value=0;$('tempo').value=1;$('tempo').oninput();sandals(true);view(0)}
 onresize=()=>{resize();draw()}
-gpuCanvas.onpointerdown=e=>gpuCanvas.setPointerCapture(e.pointerId)
-gpuCanvas.onpointermove=e=>{if(gpuCanvas.hasPointerCapture(e.pointerId)){yaw-=.009*e.movementX;pitch=clamp(pitch+.008*e.movementY,-1.565,1.565);draw()}}
+const pts=new Map()
+function distance(){let [a,b]=pts.values();return max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+gpuCanvas.onpointerdown=e=>{gpuCanvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)}
+gpuCanvas.onpointerup=gpuCanvas.onpointercancel=gpuCanvas.onlostpointercapture=e=>pts.delete(e.pointerId)
+gpuCanvas.onpointermove=e=>{
+ const p=pts.get(e.pointerId);if(!p)return
+ const d=pts.size===2?distance():0;pts.set(e.pointerId,e)
+ if(d)zoom=clamp(zoom*distance()/d,.4,5)
+ else{yaw-=.009*(e.x-p.x);pitch=clamp(pitch+.008*(e.y-p.y),-1.565,1.565)}
+ draw()
+}
+gpuCanvas.ondblclick=()=>view(focus)
 gpuCanvas.onwheel=e=>{zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.4,5);draw()}
-onkeydown=e=>{if(e.code==='Space'&&mode===2){e.preventDefault();$('play').click()}}
+onkeydown=e=>{if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./esmeralda.bin')
+ const res=await fetch('./estudio8.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader(),chunks=[]
  let size=0
- const total=Number(res.headers.get('content-length'))||32546076
+ const total=Number(res.headers.get('content-length'))||13369344
  while(true){
    const {done,value}=await reader.read()
    if(done)break
@@ -101,7 +122,7 @@ async function loadModel(){
  $('wait').textContent='Preparando el modelo 3D…'
  const bytes=new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'))
  const buffer=await new Response(bytes).arrayBuffer()
- const g=await new GLTFLoader().parseAsync(buffer,'')
+ const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buffer,'')
  scene.add(g.scene)
  g.scene.traverse(o=>{if(o.morphTargetInfluences)faces.push(o);if(o.name.startsWith("Sandalia"))shoes.push(o);if(o.isBone&&o.name.startsWith("DedoPie"))tips.push([o,o.quaternion.clone()]);if(o.isBone&&/^(Pulgar|Indice|Medio|Anular|Menique)/.test(o.name))digits.push([o,o.quaternion.clone()]);if(o.isMesh)o.frustumCulled=false})
  mix=new T.AnimationMixer(g.scene);mix.clipAction(g.animations.sort((a,b)=>b.tracks.length-a.tracks.length)[0]).setLoop(T.LoopOnce,1).play()

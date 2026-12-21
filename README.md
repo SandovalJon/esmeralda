@@ -1,10 +1,10 @@
-# Esmeralda · Estudio 07
+# Esmeralda · Estudio 08
 
 [Explorar el modelo interactivo](https://sandovaljon.github.io/esmeralda/)
 
-Visor 3D de Esmeralda con cuatro posturas, expresiones faciales, controles de manos y pies, y un ciclo de marcha con velocidad ajustable.
+Puedes elegir la pose de referencia o la pose T, observar la respiración en reposo, caminar o saludar. Ajusta la velocidad y arrastra la barra de tiempo para estudiar una postura. Pulsa espacio para pausar o reanudar la animación.
 
-Arrastra para girar la cámara y usa la rueda para acercarte. En modo Caminar, pulsa espacio para pausar o reanudar.
+Arrastra para girar la cámara. Usa la rueda o dos dedos para acercarte y haz doble clic para recuperar el encuadre. Las vistas de detalle permiten ajustar la sonrisa, las cejas y la flexión de los dedos. En la vista de los pies puedes ocultar las sandalias.
 
 ## Uso local
 
@@ -13,5 +13,5 @@ Desde el directorio del proyecto, ejecuta `python -m http.server 8080` y abre [l
 ## Archivos
 
 - `index.html` y `visor.js` contienen la interfaz y el visor.
-- `esmeralda.bin` contiene el modelo GLB V7 completo comprimido con gzip. Para extraerlo, ejecuta `gzip -dc esmeralda.bin > Esmeralda-V7.glb` en una terminal compatible.
-- `vendor/` incluye Three.js y su licencia MIT.
+- `estudio8.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
+- `vendor/` incluye Three.js y el decodificador de meshoptimizer con sus licencias MIT.
