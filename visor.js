@@ -117,7 +117,7 @@ $('track').onclick=()=>{
  runway=!runway
  $('track').classList.toggle('active',runway)
  $('track').setAttribute('aria-pressed',String(runway))
- if(whole())pitch=runway?.205:.038
+ if(whole()&&focus!==7)pitch=runway?.205:.038
  draw()
 }
 function stage(){
@@ -152,6 +152,14 @@ function draw(){
  const width=hand?.29:feet?.41:face?.395:focus===6?.92:T.MathUtils.lerp(span(blend?.mode??mode),span(mode),weight)
  const jump=whole()?T.MathUtils.lerp([7,11].includes(blend?.mode)?1:0,[7,11].includes(mode)?1:0,weight):0
  let height=max((hand?.254:feet?.455:face?.48:focus===6?.84:1.87+.39*jump)*H/usable,width*H/room)/zoom
+ // Keep a square envelope for the overhead orbit, including outstretched arms.
+ if(focus===7){
+  const bounds=m=>m===3?.92:m===1?.94:m===0||m===11?1.99:m===4||m===8?1.55:m===7?2.09:m===10?1.82:m===6?1.41:1.27
+  const box=T.MathUtils.lerp(bounds(blend?.mode??mode),bounds(mode),weight)
+  const overhead=smooth(pitch,.72,1.39)
+  const extent=max(box,1.87+.39*jump)
+  height=max(T.MathUtils.lerp(extent,box,overhead)*H/usable,box*H/room)/zoom
+ }
  // Zoom changes the lens, never the character or the orbit radius.
  const body=whole()&&focus!==6
  const distance=body?4.15:focus===6?2.8:feet?1.7:1.45
@@ -230,6 +238,7 @@ function withIcons(){
  paths.push("M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6")
  paths.push("M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2")
  paths.splice(6,0,'M4 20c4-3 3-5 3-7A7 7 0 1 1 19 9l2 4h-3v4h-5v3','M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14H4ZM8 19v-2a4 4 0 0 1 8 0v2M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0')
+ paths.splice(8,0,'M12 2v9m-4-4 4 4 4-4M3 16q9-8 18 0-9 9-18 0M14 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0')
  document.querySelectorAll('nav button,#light button').forEach((b,i)=>{
  if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>')
  })
@@ -244,7 +253,7 @@ function ui(){
  $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias';withIcons();shortLabels()
 }
 function view(f){
- blend=null;focus=f;zoom=1;yaw=f===4?PI:f===5?PI/2:f===2?.37:0;pitch=f===3?.015:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
+ blend=null;focus=f;zoom=1;yaw=f===4?PI:f===5?PI/2:f===2?.37:0;pitch=f===7?1.39:f===3?.015:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
  spin=false
  ui();draw()
 }
@@ -316,7 +325,7 @@ function openPose(){
  const data=location.hash.slice(6).split(',').map(Number)
  const [f,m,t,y,p,z,l,s,r,cycle,road,...controls]=data
  if(controls.length!==sliders.length||!data.every(Number.isFinite)||
- ![-1,0,1,2,3,4,5,6].includes(f)||![0,1,2,3,4,5,6,7,8,10,11].includes(m)||
+ ![-1,0,1,2,3,4,5,6,7].includes(f)||![0,1,2,3,4,5,6,7,8,10,11].includes(m)||
  ![0,1,2,3].includes(l))return
  sequence=playing=spin=false;cycleIndex=Math.floor(cycle)%12;travel=road%2;blend=null
  focus=f;mode=m;pitch=clamp(p,-1.565,1.565);yaw=y%tau;zoom=clamp(z,.4,5)
@@ -329,7 +338,7 @@ function openPose(){
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=14.1':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=15':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -393,7 +402,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V14.1.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V15.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  }finally{
@@ -408,11 +417,11 @@ onkeydown=e=>{
  if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./estudio141.bin')
+ const res=await fetch('./estudio15.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader()
  let size=0
- const total=Number(res.headers.get('content-length'))||9519813
+ const total=Number(res.headers.get('content-length'))||9697384
  const compressed=new ReadableStream({
   async pull(controller){
    const {done,value}=await reader.read()
@@ -427,7 +436,7 @@ async function loadModel(){
  scene.add(g.scene)
  g.scene.traverse(o=>{if(o.morphTargetInfluences)(o.morphTargetDictionary.Parpadeo!==undefined?lids:faces).push(o)
  if(o.isBone&&o.name==='Cabeza')headBone=o;if(o.isBone)bones.push(o);if(o.isBone&&/^Pie[LR]$/.test(o.name)){
-  const patch=shadow.clone();patch.material=shadow.material.clone();patch.scale.set(.1518,.5415,1)
+  const patch=shadow.clone();patch.material=shadow.material.clone();patch.scale.set(.1464,.5415,1)
   contacts.push([o,patch]);scene.add(patch)
  }
  if(o.name.startsWith("Sandalia"))shoes.push(o);if(o.isBone&&o.name.startsWith("DedoPie"))tips.push([o,o.quaternion.clone()]);if(o.isBone&&/^(Pulgar|Indice|Medio|Anular|Menique)/.test(o.name))digits.push([o,o.quaternion.clone()]);if(o.isMesh)o.frustumCulled=false})

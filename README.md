@@ -1,4 +1,4 @@
-# Esmeralda · Estudio 14.1
+# Esmeralda · Estudio 15
 
 [Explorar el modelo interactivo](https://sandovaljon.github.io/esmeralda/)
 
@@ -9,6 +9,8 @@ Elige Victoria para ver el guiño y la señal de la V. Bailar alterna los brazos
 Pulsa Luz para alternar entre día, noche, ocaso y neón. Copiar enlace guarda en el portapapeles una dirección que abre la pose en pausa con la cámara y la iluminación elegidas.
 
 Solo modelo oculta los controles. Pulsa ☰ o Escape para recuperarlos. PNG HD guarda una imagen transparente de 2560 píxeles en el lado largo.
+
+Desde arriba permite ver la coronilla, los hombros y el apoyo de los pies. El encuadre se adapta al movimiento elegido.
 
 En el móvil, elige la vista y el movimiento en los dos menús superiores. Toca el icono de encuadre de la derecha para recuperar la vista completa.
 
@@ -23,7 +25,7 @@ Desde el directorio del proyecto, ejecuta `python -m http.server 8090` y abre [l
 ## Archivos
 
 - `index.html` y `visor.js` contienen la interfaz y el visor.
-- `estudio141.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
+- `estudio15.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
 - `vendor/` incluye Three.js y el decodificador de meshoptimizer con sus licencias MIT.
 
 
