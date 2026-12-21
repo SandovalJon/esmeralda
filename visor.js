@@ -192,7 +192,7 @@ function draw(){
   if(!patch.visible)continue
   foot.getWorldPosition(patch.position)
   patch.material.opacity=clamp(.68-(patch.position.y-.105)*5,0,.7)
-  patch.position.y=.001;patch.position.z+=.054
+  patch.position.y=.001;patch.position.z+=.0513
  }
  if(whole()&&ranges[mode])$('counter').textContent=Math.round(frame-ranges[mode][0])+' / '+ranges[mode][1]
  if(whole()&&ranges[mode])$('seek').value=1000*(frame-ranges[mode][0])/ranges[mode][1]
@@ -329,7 +329,7 @@ function openPose(){
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=14':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=14.1':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -393,7 +393,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V14.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V14.1.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  }finally{
@@ -408,11 +408,11 @@ onkeydown=e=>{
  if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./estudio14.bin')
+ const res=await fetch('./estudio141.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader()
  let size=0
- const total=Number(res.headers.get('content-length'))||9512346
+ const total=Number(res.headers.get('content-length'))||9519813
  const compressed=new ReadableStream({
   async pull(controller){
    const {done,value}=await reader.read()
@@ -427,7 +427,7 @@ async function loadModel(){
  scene.add(g.scene)
  g.scene.traverse(o=>{if(o.morphTargetInfluences)(o.morphTargetDictionary.Parpadeo!==undefined?lids:faces).push(o)
  if(o.isBone&&o.name==='Cabeza')headBone=o;if(o.isBone)bones.push(o);if(o.isBone&&/^Pie[LR]$/.test(o.name)){
-  const patch=shadow.clone();patch.material=shadow.material.clone();patch.scale.set(.165,.57,1)
+  const patch=shadow.clone();patch.material=shadow.material.clone();patch.scale.set(.1518,.5415,1)
   contacts.push([o,patch]);scene.add(patch)
  }
  if(o.name.startsWith("Sandalia"))shoes.push(o);if(o.isBone&&o.name.startsWith("DedoPie"))tips.push([o,o.quaternion.clone()]);if(o.isBone&&/^(Pulgar|Indice|Medio|Anular|Menique)/.test(o.name))digits.push([o,o.quaternion.clone()]);if(o.isMesh)o.frustumCulled=false})

@@ -1,4 +1,4 @@
-# Esmeralda · Estudio 14
+# Esmeralda · Estudio 14.1
 
 [Explorar el modelo interactivo](https://sandovaljon.github.io/esmeralda/)
 
@@ -23,7 +23,7 @@ Desde el directorio del proyecto, ejecuta `python -m http.server 8090` y abre [l
 ## Archivos
 
 - `index.html` y `visor.js` contienen la interfaz y el visor.
-- `estudio14.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
+- `estudio141.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
 - `vendor/` incluye Three.js y el decodificador de meshoptimizer con sus licencias MIT.
 
 
