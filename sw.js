@@ -1,5 +1,5 @@
 // Bump this revision on each release. Only manage this app's caches on github.io.
-const prefix='esmeralda-studio-', cacheName=prefix+'31.3'
+const prefix='esmeralda-studio-', cacheName=prefix+'31.3-ui1'
 const url=path=>new URL(path,self.registration.scope).href
 const entry=url('index.html'),model=url('estudio28.bin'),modelCache=prefix+'model-28'
 const cacheFor=key=>caches.open(key===model?modelCache:cacheName)

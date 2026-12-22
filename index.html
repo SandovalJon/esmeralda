@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-title" content="Esmeralda">
 <link rel="icon" type="image/png" href="./esmeralda-192.png">
 <link rel="apple-touch-icon" href="./esmeralda-180.png">
-<title>Esmeralda · Estudio 31</title>
+<title>Esmeralda · V31.3</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#193c34;--muted:#476b60;--paper:#ffffffeb;--stroke:#ffffffcc;--line:#21493620;--green:#105342;--select:#def1e7;--raised:0 8px 34px #213d3112}
@@ -176,8 +176,12 @@ html,body{width:100%;height:100%;overflow:clip}
 #appSteps li::marker{font-weight:bold;color:var(--muted)}
 @media(max-height:460px){#appPanel{padding:14px}#appPanel img{width:34px;height:34px}#appTitle{font-size:21px;margin-top:0}#appPanel small{display:none}}
 @media(max-height:650px){#appDesktop{top:5px;right:14px;padding:7px 12px}}
-</style><body><main id="shell"><div id="quick"><select aria-label="Vista" id="viewMenu"></select><select aria-label="Movimiento" id="motion"></select><button id="fit" aria-label="Reencuadrar" title="Reencuadrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6"/></svg></button><button id="appMobile">Instalar</button></div><button id="appDesktop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="appLabel">Instalar</span></button><output id="notice" role="status" hidden>Enlace de la pose copiado</output><div id="stage"></div>
-<header><small>Estudio &nbsp; / &nbsp; 31</small><h1>Esmeralda</h1></header>
+#version{display:none;position:absolute;z-index:1;top:5px;left:5px;pointer-events:none;color:var(--ink);background:var(--paper);border:1px solid var(--stroke);border-radius:12px;padding:4px 8px;font:600 12px/1.2 system-ui;font-variant-numeric:tabular-nums}
+.compact #version{display:block}
+@media(max-height:680px){#shell:not(.compact) #version{display:block;left:16px;top:12px}}
+#shell.clean #stage #version{display:none}
+</style><body><main id="shell"><div id="quick"><select aria-label="Vista" id="viewMenu"></select><select aria-label="Movimiento" id="motion"></select><button id="fit" aria-label="Reencuadrar" title="Reencuadrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6"/></svg></button><button id="appMobile">Instalar</button></div><button id="appDesktop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="appLabel">Instalar</span></button><output id="notice" role="status" hidden>Enlace de la pose copiado</output><div id="stage"><span id="version">V31.3</span></div>
+<header><small>Estudio &nbsp; / &nbsp; V31.3</small><h1>Esmeralda</h1></header>
 <nav id="views"><button data-view="0">Cuerpo</button><button data-view="3">Rostro</button><button data-view="4">Espalda</button><button data-view="-1">Mano derecha</button><button data-view="1">Mano izquierda</button><button data-view="2">Pies</button><button data-view="5">Perfil</button><button data-view="6">Plano medio</button><button data-view="7">Desde arriba</button></nav>
 <div id="tip">Arrastra para girar<br>Rueda para acercar<br>Mayús + arrastrar para mover</div>
 <div id="light"><button id="spin">Giro automático</button><button id="bg">Luz · Noche</button><button id="track" aria-pressed="false">Pista</button><button id="turn">Girar 180°</button><button id="reset">Restablecer</button><button id="png" title="Guardar imagen sin fondo">PNG HD</button><button id="clean">Solo modelo</button><button id="linkPose">Copiar enlace</button><button id="favorites" aria-haspopup="dialog">Favoritas</button></div>
