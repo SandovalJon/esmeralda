@@ -21,6 +21,9 @@
  for(const text of instructions){
   const item=document.createElement('li');item.textContent=text;steps.append(item)
  }
+ const checkNow=$('checkNow'),result=$('updateResult')
+ const version=$('version').firstChild.textContent
+ let checking=false,updatesOnly=false
  let guiding=false,busy=false
  let promptEvent,installed=false,registration,failed=false,update=false
  let brave=false
@@ -31,7 +34,7 @@
  const direct=()=>promptEvent||(!apiFailed&&typeof navigator.install==='function')
  function sync(){
   const active=installed||standalone.matches||navigator.standalone
-  $('appTitle').textContent=active?'Esmeralda 3D':'Instalar Esmeralda'
+  $('appTitle').textContent=updatesOnly?'Esmeralda · '+version:active?'Esmeralda 3D':'Instalar Esmeralda'
   if(active||direct())guiding=false
   const offerChrome=brave&&!active&&!direct()&&!busy
   $('openChrome').hidden=!offerChrome
@@ -53,7 +56,10 @@
   }
   $('appMobile').textContent=$('appLabel').textContent=active?'Mi app':'Instalar'
  }
- function show(){
+ function show(only=false){
+  updatesOnly=only===true
+  panel.classList.toggle('updates',updatesOnly)
+  result.hidden=!updatesOnly&&!checking&&!update
   guiding=false;sync();check();panel.showModal();panel.scrollTop=0
  }
  $('appDesktop').onclick=$('appMobile').onclick=()=>{
@@ -94,23 +100,85 @@
  if(new URLSearchParams(location.search).has('instalar')){
   window.addEventListener('viewer-ready',show,{once:true})
  }
+ function report(message){
+  result.hidden=false;result.textContent=message
+ }
+ function waitForActivation(worker){
+  return new Promise((resolve,reject)=>{
+   function changed(){
+    if(!['activated','redundant'].includes(worker.state))return
+    worker.removeEventListener('statechange',changed)
+    if(worker.state==='activated')resolve()
+    else reject(Error('installation failed'))
+   }
+   worker.addEventListener('statechange',changed);changed()
+  })
+ }
+ async function search(){
+  if(checking)return
+  if(update){report('Nueva versión lista. Puedes abrirla cuando quieras.');return}
+  if(!navigator.onLine){report('Sin conexión. Vuelve a intentarlo cuando tengas internet.');return}
+  if(!sw||!window.isSecureContext){report('Este navegador no permite buscar actualizaciones.');return}
+  checking=true;checkNow.disabled=true
+  report('Buscando actualizaciones…')
+  let timer
+  try{
+   const task=async()=>{
+    const reg=registration||await sw.register('./sw.js',{scope:'./',updateViaCache:'none'})
+    registration=reg
+    if(!reg.installing&&!reg.waiting)await reg.update()
+    const worker=reg.installing||reg.waiting||reg.active
+    if(!worker)throw Error('missing worker')
+    if(worker.state!=='activated')await waitForActivation(worker)
+    const data=await offlineState(reg.active)
+    if(!data.ready)throw Error('missing assets')
+    return data
+   }
+   const data=await Promise.race([task(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),30000)})])
+   readState(data)
+   if(!update)report('Estás al día. Tienes la última versión.')
+  }catch{
+   if(!update)report('No se pudo comprobar la versión. Revisa tu conexión y vuelve a intentarlo.')
+  }finally{
+   clearTimeout(timer);checking=false;checkNow.disabled=false
+  }
+ }
+ checkNow.onclick=search
+ for(const button of document.querySelectorAll('.checkVersion')){
+  button.onclick=()=>{show(true);search()}
+ }
  function unavailable(){
   failed=true;status.textContent='No se pudo guardar el visor. Comprueba tu conexión y el espacio disponible.'
   status.dataset.ready='false';sync()
  }
- function check(){
+ function offlineState(worker){
+  return new Promise((resolve,reject)=>{
+   const channel=new MessageChannel()
+   const timer=setTimeout(()=>{channel.port1.close();reject(Error('no response'))},5000)
+   channel.port1.onmessage=({data})=>{
+    clearTimeout(timer);channel.port1.close();resolve(data)
+   }
+   worker.postMessage('offline-status',[channel.port2])
+  })
+ }
+ async function check(){
   const worker=registration?.active
   if(!worker||worker.state!=='activated')return
-  const channel=new MessageChannel()
-  channel.port1.onmessage=({data})=>{
-   channel.port1.close()
+  try{
+   const data=await offlineState(worker)
+   if(worker===registration.active)readState(data)
+  }catch{if(worker===registration.active)unavailable()}
+ }
+ function readState(data){
    if(!data.ready){unavailable();return}
+   const latest=data.revision.replace('esmeralda-studio-','')
+   update='V'+latest!==version
+   checkNow.hidden=update
+   if(update)report('La versión V'+latest+' está lista. Abre la nueva versión para usarla.')
    failed=false;status.dataset.ready='true'
    panel.querySelector('small').textContent='El visor y el modelo están guardados en este dispositivo. Si borras los datos del sitio, tendrás que descargarlos otra vez.'
-   status.textContent=update?'Actualización lista. Vuelve a abrir el visor para aplicarla.':'Listo para usar sin conexión'
+   status.textContent='Listo para usar sin conexión'
    sync()
-  }
-  worker.postMessage('offline-status',[channel.port2])
  }
  sync()
  if(!sw||!window.isSecureContext){
@@ -118,7 +186,7 @@
   return
  }
  const hadController=!!sw.controller
- sw.addEventListener('controllerchange',()=>{update=hadController;check()})
+ sw.addEventListener('controllerchange',()=>{check()})
  async function register(){
   try{
    registration=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'})

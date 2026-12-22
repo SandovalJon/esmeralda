@@ -2,7 +2,7 @@
 <link rel="icon" href="./esmeralda-192.png"><title>Instalar Esmeralda</title>
 <style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#113f36;color:white;font:16px system-ui;text-align:center}a{color:#b2f5cb}img{border-radius:22px}</style>
 <main><img src="./esmeralda-192.png" alt="" width="90" height="90"><p>Preparando Esmeralda…</p>
-<a href="./?v=31.4&amp;instalar=1">Abrir el visor</a></main>
+<a href="./?v=31.5&amp;instalar=1">Abrir el visor</a></main>
 <script>
 // Older releases serve the cached home page even when the query changes.
 async function openInstaller(){
@@ -19,6 +19,6 @@ async function openInstaller(){
   }
  }
 }
-Promise.race([openInstaller().catch(()=>{}),new Promise(r=>setTimeout(r,10000))]).then(()=>location.replace('./?v=31.4&instalar=1'))
+Promise.race([openInstaller().catch(()=>{}),new Promise(r=>setTimeout(r,10000))]).then(()=>location.replace('./?v=31.5&instalar=1'))
 </script></html>
 
