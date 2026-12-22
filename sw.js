@@ -1,9 +1,9 @@
 // Bump this revision on each release. Only manage this app's caches on github.io.
-const prefix='esmeralda-studio-', cacheName=prefix+'31.3-ui1'
+const prefix='esmeralda-studio-', cacheName=prefix+'31.4'
 const url=path=>new URL(path,self.registration.scope).href
 const entry=url('index.html'),model=url('estudio28.bin'),modelCache=prefix+'model-28'
 const cacheFor=key=>caches.open(key===model?modelCache:cacheName)
-const files=['index.html','instalar.html','visor.js?v=31','app.js?v=31.3','manifest.webmanifest',
+const files=['index.html','instalar.html','visor.js?v=31.4','app.js?v=31.3','manifest.webmanifest',
  'esmeralda-180.png','esmeralda-192.png','esmeralda-512.png',
  'vendor/meshopt.js','vendor/three.module.min.js','vendor/three.core.min.js',
  'vendor/GLTFLoader.js','vendor/BufferGeometryUtils.js','estudio28.bin'].map(url)

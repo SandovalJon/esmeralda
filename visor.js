@@ -141,6 +141,22 @@ function samplePose(f){
  }
  mix.update(0);blendPose()
 }
+const fpsLabels=document.querySelectorAll('.fps')
+let fpsStart=null,frameCount=0,rendered=false
+function resetFPS(){
+ fpsStart=null;frameCount=0;rendered=false
+}
+function sampleFPS(now){
+ // Count at most one rendered frame per refresh, including input-driven draws.
+ if(fpsStart===null)fpsStart=now
+ else if(rendered)frameCount++
+ rendered=false
+ const elapsed=now-fpsStart
+ if(elapsed<500)return
+ const label=Math.round(frameCount*1000/elapsed)+' FPS'
+ for(const node of fpsLabels)if(node.textContent!==label)node.textContent=label
+ frameCount=0;fpsStart=now
+}
 let pendingDraw=false
 function requestDraw(){pendingDraw=true}
 function draw(){
@@ -234,6 +250,7 @@ function draw(){
   m.morphTargetInfluences[2]=smirk
  }
  renderer.render(scene,cam)
+ if(!exporting)rendered=true
 }
 function withIcons(){
  const paths=[
@@ -289,14 +306,15 @@ function view(f){
  spin=false
  ui();draw()
 }
-document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden)draw()})
+document.addEventListener('visibilitychange',()=>{last=0;resetFPS();if(!document.hidden)draw()})
 function startMode(next){
  beginBlend();cycleIndex=0;mode=next
  playing=!!ranges[mode];frame=ranges[mode]?.[0]||1
  ui();draw()
 }
 function tick(now){
- if(library.open||$("appPanel").open){last=0;requestAnimationFrame(tick);return}
+ if(document.hidden||library.open||$("appPanel").open){last=0;resetFPS();requestAnimationFrame(tick);return}
+ sampleFPS(now)
  const dt=last?clamp((now-last)*.001,0,.1):0;last=now
  if(spin)yaw=(yaw+dt*.48)%tau
  if(playing&&whole()){
