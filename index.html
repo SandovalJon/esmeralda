@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-title" content="Dise y Desi">
 <link rel="icon" type="image/png" href="./esmeralda-192.png">
 <link rel="apple-touch-icon" href="./esmeralda-180.png">
-<title>Dise y Desi · V34</title>
+<title>Dise y Desi · V34.1</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#193c34;--muted:#476b60;--paper:#ffffffeb;--stroke:#ffffffcc;--line:#21493620;--green:#105342;--select:#def1e7;--raised:0 8px 34px #213d3112}
@@ -152,7 +152,7 @@ html,body{width:100%;height:100%;overflow:clip}
 #shell{max-width:100vw;max-height:100dvh;contain:layout paint}
 .compact.land #looks button{min-height:28px}
 
-#appDesktop{position:absolute;top:18px;right:30px;display:flex;align-items:center;gap:7px;background:var(--paper);border:1px solid var(--stroke);box-shadow:var(--raised);border-radius:24px}
+#appDesktop{position:absolute;z-index:2;top:18px;right:30px;display:flex;align-items:center;gap:7px;background:var(--paper);border:1px solid var(--stroke);box-shadow:var(--raised);border-radius:24px}
 #appLabel{padding:0;font-weight:600}
 #appMobile,.compact #appDesktop,#shell.clean #appDesktop{display:none}
 .compact #quick{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) 32px 64px}
@@ -295,8 +295,8 @@ body.desi #quick label:last-child{color:#ffe1ef}
 @media(max-width:345px){.compact #mast{gap:2px}.compact #appMobile{padding:0 7px}.compact #version .fps{padding:0 0 0 3px;margin-left:3px}}
 @media(max-width:298px){.compact #mast{flex-wrap:wrap}}
 .compact.land #mast{gap:2px}
-</style><body><main id="shell"><div id="mast"><div id="sisters" role="group" aria-label="Personaje"><button data-sister="0" aria-pressed="true">Dise</button><button data-sister="1" aria-pressed="false">Desi</button></div><span id="version">V34<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></span><button id="appMobile">Instalar</button></div><button id="appDesktop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="appLabel">Instalar</span></button><output id="notice" role="status" hidden>Enlace de la pose copiado</output><div id="stage"></div>
-<header><small>Estudio &nbsp; / &nbsp; V34<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></small><h1>Dise y Desi</h1></header>
+</style><body><main id="shell"><div id="mast"><div id="sisters" role="group" aria-label="Personaje"><button data-sister="0" aria-pressed="true">Dise</button><button data-sister="1" aria-pressed="false">Desi</button></div><span id="version">V34.1<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></span><button id="appMobile">Instalar</button></div><button id="appDesktop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="appLabel">Instalar</span></button><output id="notice" role="status" hidden>Enlace de la pose copiado</output><div id="stage"></div>
+<header><small>Estudio &nbsp; / &nbsp; V34.1<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></small><h1>Dise y Desi</h1></header>
 <nav id="views"><button data-view="0">Cuerpo</button><button data-view="3">Rostro</button><button data-view="4">Espalda</button><button data-view="-1">Mano derecha</button><button data-view="1">Mano izquierda</button><button data-view="2">Pies</button><button data-view="5">Perfil</button><button data-view="6">Plano medio</button><button data-view="7">Desde arriba</button></nav>
 <div id="tip">Arrastra para girar<br>Rueda para acercar<br>Mayús + arrastrar para mover</div>
 
@@ -331,4 +331,4 @@ body.desi #quick label:last-child{color:#ffe1ef}
 <button id="checkNow">Buscar actualizaciones</button>
 </dialog>
 <script src="./app.js?v=33"></script>
-<script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=34"></script></body></html>
+<script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=34.1"></script></body></html>
