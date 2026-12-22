@@ -1,8 +1,8 @@
-# Esmeralda · Estudio 27
+# Esmeralda · Estudio 28
 
 [Explorar el modelo interactivo](https://sandovaljon.github.io/esmeralda/)
 
-La versión 27 separa los dedos de ambos pies, ajusta las uñas a su curvatura y refina los arcos y las tiras de las sandalias.
+La versión 28 refina los ojos ámbar, los pómulos, el perfil de la nariz, los labios y el contorno de la mandíbula. En Rostro puedes probar la sonrisa, el parpadeo y el guiño.
 
 Puedes elegir la pose de referencia o la pose T, observar la respiración en reposo, caminar, trotar, saltar, saludar o hacer una reverencia. Activa Pista para ver el desplazamiento del suelo al caminar o trotar. Ajusta la velocidad y arrastra la barra de tiempo para estudiar una postura. Pulsa espacio para pausar o reanudar la animación.
 
@@ -33,7 +33,7 @@ Desde el directorio del proyecto, ejecuta `python -m http.server 8090` y abre [l
 ## Archivos
 
 - `index.html` y `visor.js` contienen la interfaz y el visor.
-- `estudio27.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
+- `estudio28.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
 - `vendor/` incluye Three.js y el decodificador de meshoptimizer con sus licencias MIT.
 
 
