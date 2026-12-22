@@ -400,18 +400,21 @@ function relight(id){
 $('bg').onclick=()=>relight((lighting+1)%4)
 const sliders=['blink','wink','smile','brow','spread','curl','toes','tempo','smirk']
 function snapshot(){
- const values=[focus,mode,frame,yaw%tau,pitch,zoom,lighting,+shown,+runway,cycleIndex%12,travel,...sliders.map(k=>+$(k).value),panX,panY]
+ const values=[focus,mode,frame,yaw%tau,pitch,zoom,lighting,+shown,+runway,cycleIndex%12,travel,...sliders.map(k=>+$(k).value),panX,panY,sister]
  return '#pose='+values.map(x=>+x.toFixed(4)).join(',')
 }
 function openPose(hash=location.hash){
+ if(hash==='#desi'||hash==='#dise'){chooseSister(hash==='#desi'?1:0);return}
  if(!hash.startsWith('#pose='))return
  const data=hash.slice(6).split(',').map(Number)
  const [f,m,t,y,p,z,l,s,r,cycle,road,...controls]=data
+ const character=controls.length===sliders.length+3?controls.pop():0
  if(controls.length===8)controls.push(0) // Links made in V14 and V15
  const offset=controls.length===sliders.length+2?controls.splice(-2):[0,0]
  if(controls.length!==sliders.length||!data.every(Number.isFinite)||
  ![-1,0,1,2,3,4,5,6,7].includes(f)||![0,1,2,3,4,5,6,7,8,10,11,12,13,14].includes(m)||
  ![0,1,2,3].includes(l))return
+ chooseSister(character)
  sequence=playing=spin=false;cycleIndex=Math.floor(cycle)%12;travel=road%2;blend=null
  focus=f;mode=m;pitch=clamp(p,-1.565,1.565);yaw=y%tau;zoom=clamp(z,.4,5)
  panX=clamp(offset[0],-panLimit(),panLimit());panY=clamp(offset[1],-panLimit(),panLimit())
@@ -440,7 +443,7 @@ function renderFavorites(){
  if(!favorites.length)list.textContent='Aún no tienes favoritas.'
  for(const item of favorites){
   const row=document.createElement('div'),load=document.createElement('button'),del=document.createElement('button')
-  load.textContent=item.name
+  load.textContent=item.name+' · '+(item.pose.split(',').length===23&&item.pose.endsWith(',1')?'Desi':'Dise')
   load.title='Abrir '+item.name
   load.onclick=()=>{library.close();openPose(item.pose)}
   del.textContent='Quitar'
@@ -486,7 +489,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=31':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=33':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -583,10 +586,11 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
+ const fileName=sisterNames[sister]+'-V33.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V31.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download=fileName;link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  }finally{
@@ -600,6 +604,69 @@ onkeydown=e=>{
  if(e.code==='Escape'&&shell.classList.contains('clean'))cleanView(false)
  if(e.target.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.code))step(e.code==='ArrowLeft'?-1:1)
  if(e.code==='Space'&&whole()&&ranges[mode]&&(e.target.tagName!=='BUTTON'||e.target===$('backUI'))){e.preventDefault();$('play').click()}}
+
+const sisterNames=['Dise','Desi']
+let sister=0,models=[]
+const sisterButtons=document.querySelectorAll('[data-sister]')
+function chooseSister(value){
+ sister=value===1?1:0
+ models.forEach((model,i)=>model.visible=i===sister)
+ for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
+ document.body.classList.toggle('desi',sister===1)
+ document.title=sisterNames[sister]+' · Dise y Desi · V33'
+ try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
+ if(ready)requestDraw()
+}
+for(const b of sisterButtons)b.onclick=()=>{
+ chooseSister(+b.dataset.sister)
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search)
+}
+
+// Separate mesh instances, sharing immutable geometry, textures and the animated skeleton.
+function makeDesi(original){
+ const copy=original.clone(true),source=[],materials=new Map()
+ original.traverse(o=>source.push(o))
+ let index=0
+ copy.traverse(o=>{
+  const base=source[index++]
+  if(!o.isMesh)return
+  if(base.isSkinnedMesh)o.skeleton=base.skeleton
+  if(base.morphTargetInfluences)o.morphTargetInfluences=base.morphTargetInfluences
+  if(!materials.has(base.material))materials.set(base.material,desiMaterial(base.material))
+  o.material=materials.get(base.material)
+  if(o.name.startsWith('Sandalia'))shoes.push(o)
+ })
+ return copy
+}
+function desiMaterial(base){
+ const m=base.clone(),name=base.name
+ const palette={
+  'Bosque 0':0x832d54,'Bosque 1':0xd06a9a,'Bosque 2':0xf398bd,'Bosque 3':0xac4578,'Bosque 4':0xffadd2,'Bosque 5':0xc46190,
+  'Seda de pino':0xffb7ce,'Verde helecho':0xffafc8,'Verde reflejo':0xff9bc5,'Malaquita oscura':0xe880ae,
+  'Musgo 0':0xcdbfe0,'Musgo 1':0xe6daf7,'Musgo 2':0xbbaaca,'Musgo 3':0xdac8ed,'Musgo 4':0xf4e4ff,'Musgo 5':0xa592bd,
+  'Hilo de oliva':0xebe1ff,'Hilo de lino':0xf1e7ff,'Pespunte oscuro':0x89769f,'Seda de trigo':0xf9ecff,
+  'Cazadora':0xd6c6ea,'Cuero':0xefece7,'Cuero posterior':0xf9f5f2,'Suela':0xbcb5bb,'Costura':0xd6ced0,
+  'Canto de cuero':0xddd7d9,'Pespunte gris':0xffffff,'Costura gris cálido':0xfbf7f0,'Hilo de grafito':0xfaf4f0,
+  'Malva':0x466da7,'Vino':0x244575,'Ribete':0x34598d,'Hilo burdeos':0x618ac0,
+  'Jade':0xe73288,'Esmalte ciruela':0xf07e59,'Laca berenjena':0xf58061,'Cejas':0x993b6b,'Comisura':0x49520d,'Kohl':0x223014
+ }
+ if(name in palette)m.color.setHex(palette[name])
+ if(/Cuero|Suela|Vestuario/.test(name)){m.roughness=.65;m.metalness=.02}
+ // Re-map only the painted pigment, retaining skin, pupils and local shading.
+ let tint=''
+ if(name==='Vestuario')tint='diffuseColor.rgb=vec3(.99,.985,1.)*clamp(.605+1.36*sqrt(lum),.58,1.04);'
+ if(name==='Ciruela')tint='diffuseColor.rgb=vec3(.47,.655,.052)*clamp(2.7*sqrt(lum),.13,1.1);'
+ if(name.endsWith('mbar'))tint='diffuseColor.rgb=mix(c,vec3(.012,.61,1.)*min(1.4,1.95*lum),smoothstep(.012,.05,c.r-c.b)*(1.-smoothstep(.27,.65,c.b/max(.001,c.r))));'
+ if(name==='Retrato')tint='diffuseColor.rgb=mix(vec3(.73,.72,.76)-.85*c,c,max(smoothstep(.065,.30,c.r),.85*smoothstep(.055,.16,c.r-c.b)));'
+ if(name==='Sombra amatista'||name==='Retrato nuevo')tint='diffuseColor.rgb=mix(c,vec3(.44,.8,.075)*min(1.2,2.1*lum),smoothstep(.005,.08,c.b-c.g)*smoothstep(-.14,-.015,c.b-c.r));'
+ if(tint){
+  m.customProgramCacheKey=()=>name+'-desi'
+  m.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{vec3 c=diffuseColor.rgb;float lum=dot(c,vec3(.299,.587,.114));'+tint+'}')
+  }
+ }
+ return m
+}
 
 async function loadModel(){
  const res=await fetch('./estudio28.bin')
@@ -618,7 +685,7 @@ async function loadModel(){
    const {done,value}=await reader.read()
    if(done){controller.close();saved.then(()=>window.dispatchEvent(new Event('model-downloaded')));$('wait').textContent='Preparando el modelo 3D…';return}
    size+=value.byteLength;controller.enqueue(value)
-   $('wait').textContent='Cargando a Esmeralda · '+min(100,Math.round(size*100/total))+' %'
+   $('wait').textContent='Cargando a Dise y Desi · '+min(100,Math.round(size*100/total))+' %'
   }
  })
  const bytes=compressed.pipeThrough(new DecompressionStream('gzip'))
@@ -631,6 +698,11 @@ async function loadModel(){
   contacts.push([o,patch]);scene.add(patch)
  }
  if(o.name.startsWith("Sandalia"))shoes.push(o);if(o.isBone&&o.name.startsWith("DedoPie"))tips.push([o,o.quaternion.clone()]);if(o.isBone&&/^(Pulgar|Indice|Medio|Anular|Menique)/.test(o.name))digits.push([o,o.quaternion.clone()]);if(o.isMesh)o.frustumCulled=false})
+ models=[g.scene,makeDesi(g.scene)]
+ scene.add(models[1])
+ let preference=0
+ try{preference=Number(localStorage.getItem('esmeralda.sister'))}catch{}
+ chooseSister(preference)
  mix=new T.AnimationMixer(g.scene);for(const clip of g.animations){
   const action=mix.clipAction(clip).play()
   action.paused=true;actions.push(action)

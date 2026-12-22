@@ -12,11 +12,11 @@
  ]:android?[
   'En el navegador, toca el menú de tres puntos (⋮). Puede estar arriba o abajo.',
   'Elige «Instalar aplicación» o «Añadir a pantalla de inicio» y después «Instalar» si aparece.',
-  'Si solo ofrece un acceso directo, abre esta página en Chrome fuera del modo incógnito. Comprueba también si ya tienes Esmeralda instalada.'
+  'Si solo ofrece un acceso directo, abre esta página en Chrome fuera del modo incógnito. Comprueba también si ya tienes la app instalada.'
  ]:[
   'Abre esta página en Chrome o Edge en una ventana normal.',
   'Busca el icono de instalación en la barra de direcciones o la opción de instalar este sitio en el menú del navegador.',
-  'Confirma con «Instalar». Si ya tienes Esmeralda, ábrela desde tus aplicaciones.'
+  'Confirma con «Instalar». Si ya tienes Dise y Desi, ábrela desde tus aplicaciones.'
  ]
  for(const text of instructions){
   const item=document.createElement('li');item.textContent=text;steps.append(item)
@@ -34,17 +34,17 @@
  const direct=()=>promptEvent||(!apiFailed&&typeof navigator.install==='function')
  function sync(){
   const active=installed||standalone.matches||navigator.standalone
-  $('appTitle').textContent=updatesOnly?'Esmeralda · '+version:active?'Esmeralda 3D':'Instalar Esmeralda'
+  $('appTitle').textContent=updatesOnly?'Dise y Desi · '+version:active?'Dise y Desi 3D':'Instalar Dise y Desi'
   if(active||direct())guiding=false
   const offerChrome=brave&&!active&&!direct()&&!busy
   $('openChrome').hidden=!offerChrome
   steps.hidden=!guiding
-  $('appHint').textContent=active?'Esmeralda está instalada. Tus poses se guardan en este dispositivo.':
+  $('appHint').textContent=active?'La app está instalada. Tus poses se guardan en este dispositivo.':
    guiding?'Sigue estos pasos en el navegador.':
    direct()?'Confirma la instalación en el aviso del navegador.':
-   offerChrome?'Brave aún no ofrece el aviso de instalación. Abre Esmeralda en Chrome y toca «Instalar» allí, o sigue los pasos para usar Brave.':
-   ios?'Puedes añadir Esmeralda desde el menú Compartir de Safari.':
-   'Si el navegador no ofrece la instalación directa, usa su menú para añadir Esmeralda.'
+   offerChrome?'Brave aún no ofrece el aviso de instalación. Abre Dise y Desi en Chrome y toca «Instalar» allí, o sigue los pasos para usar Brave.':
+   ios?'Puedes añadir Dise y Desi desde el menú Compartir de Safari.':
+   'Si el navegador no ofrece la instalación directa, usa su menú para añadir Dise y Desi.'
   action.hidden=!!active
   action.disabled=busy
   action.textContent=busy?'Abriendo…':direct()?'Instalar':guiding?'Entendido':offerChrome?'Ver pasos para Brave':'Instalar paso a paso'
@@ -52,7 +52,7 @@
   $('appRetry').textContent=update?'Abrir nueva versión':'Reintentar descarga'
   for(const id of ['appMobile','appDesktop']){
    $(id).disabled=busy
-   $(id).title=$(id).ariaLabel=active?'Estado de la aplicación':'Instalar Esmeralda y consultar el acceso sin conexión'
+   $(id).title=$(id).ariaLabel=active?'Estado de la aplicación':'Instalar la app y consultar el acceso sin conexión'
   }
   $('appMobile').textContent=$('appLabel').textContent=active?'Mi app':'Instalar'
  }
