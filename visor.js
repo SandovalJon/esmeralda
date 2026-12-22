@@ -489,7 +489,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=33':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=34':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -586,7 +586,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=sisterNames[sister]+'-V33.png'
+ const fileName=sisterNames[sister]+'-V34.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -613,7 +613,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V33'
+ document.title=sisterNames[sister]+' · Dise y Desi · V34'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
@@ -668,6 +668,39 @@ function desiMaterial(base){
  return m
 }
 
+// Shared rest-space adjustment in metres. Apply before cloning Desi.
+function shapeProfile(root){
+ const seen=new Set(),normal=new T.Vector3()
+ const bell=(y,center,width)=>Math.exp(-(((y-center)/width)**2))
+ function offset(y,z){
+  const band=smooth(y,.713,.758)*(1-smooth(y,.925,.949))
+  const profile=.0185*bell(y,.793,.039)-.0018*bell(y,.866,.039)+.001*bell(y,.918,.033)
+  return -band*profile*smooth(-z,.038,.116)
+ }
+ root.traverse(o=>{
+  if(!o.isMesh||!/^(Pernera|Recorte|Pespunte|Costura|Borde|Ligas|Hilo_de_liga)/.test(o.name))return
+  const geo=o.geometry,{position:p,normal:n}=geo.attributes
+  if(seen.has(p))return
+  seen.add(p)
+  const h=.0001
+  for(let i=0;i<p.count;i++){
+   const y=p.getY(i),z=p.getZ(i)
+   if(y<=.713||y>=.949||z>=-.038)continue
+   const dy=(offset(y+h,z)-offset(y-h,z))/(2*h)
+   const dz=(offset(y,z+h)-offset(y,z-h))/(2*h)
+   p.setZ(i,z+offset(y,z))
+   // Inverse transpose preserves smooth shading along split UV seams.
+   normal.fromBufferAttribute(n,i)
+   normal.z/=1+dz
+   normal.y-=dy*normal.z
+   normal.normalize()
+   n.setXYZ(i,normal.x,normal.y,normal.z)
+  }
+  p.needsUpdate=n.needsUpdate=true
+  geo.computeBoundingBox();geo.computeBoundingSphere()
+ })
+}
+
 async function loadModel(){
  const res=await fetch('./estudio28.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
@@ -691,6 +724,7 @@ async function loadModel(){
  const bytes=compressed.pipeThrough(new DecompressionStream('gzip'))
  const buffer=await new Response(bytes).arrayBuffer()
  const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buffer,'')
+ shapeProfile(g.scene)
  scene.add(g.scene)
  g.scene.traverse(o=>{if(o.morphTargetInfluences)(o.morphTargetDictionary.Parpadeo!==undefined?lids:faces).push(o)
  if(o.isBone&&o.name==='Cabeza')headBone=o;if(o.isBone)bones.push(o);if(o.isBone&&/^Pie[LR]$/.test(o.name)){
