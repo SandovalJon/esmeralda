@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-title" content="Esmeralda">
 <link rel="icon" type="image/png" href="./esmeralda-192.png">
 <link rel="apple-touch-icon" href="./esmeralda-180.png">
-<title>Esmeralda · V31.5</title>
+<title>Esmeralda · V32</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#193c34;--muted:#476b60;--paper:#ffffffeb;--stroke:#ffffffcc;--line:#21493620;--green:#105342;--select:#def1e7;--raised:0 8px 34px #213d3112}
@@ -48,7 +48,7 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:no
 .compact #dock{grid-row:3;align-items:stretch}
 .compact #dock:has(> [hidden]#expr):has(> [hidden]#hand):has(> [hidden]#foot):has(> [hidden]#walk){display:none}
 .compact #light{grid-row:4;display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
-.compact #light button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;width:100%;height:48px;padding:3px 0;white-space:normal;font:600 10px system-ui;text-align:center}
+.compact #light button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;width:100%;height:48px;padding:3px 0;white-space:normal;font:600 11px system-ui;text-align:center}
 .compact #light svg{height:18px;width:18px}
 .compact #dock span{min-width:0;white-space:normal;padding:0 3px;gap:4px;font:500 12px system-ui}
 .compact input{width:100%;min-width:0;margin:0;height:30px}
@@ -136,7 +136,7 @@ body[data-light="3"]{background:radial-gradient(ellipse at 58% 38%,#67456d,#2424
 #savedList>div{border-top:1px solid var(--line);padding:4px 0}
 #savedList button:first-child{text-align:left;flex:1;color:var(--ink);overflow-wrap:anywhere}
 #savedList button:last-child,#undoFav{font-size:12px;padding:9px}
-@media(max-width:400px){#library{padding:12px}#shell.compact:not(.narrow):not(.land) #light button{font-size:8px}#shell.compact #light{gap:0}}
+@media(max-width:400px){#library{padding:12px}#shell.compact #light{gap:0}}
 @media(max-height:660px){#shell:not(.compact) #light button{padding-block:6px}#shell:not(.compact) #light{top:44%}}
 @media(min-width:860px) and (max-width:1160px){#shell:not(.compact) #modes button{padding-inline:4px;font-size:12px}}
 @media(min-width:860px) and (max-width:915px){#shell:not(.compact) #modes{gap:2px}}
@@ -187,19 +187,118 @@ html,body{width:100%;height:100%;overflow:clip}
 #updateResult{display:block;margin:10px 0;line-height:1.5}
 #checkNow{width:100%;min-height:44px;background:var(--select);margin-top:12px}
 #checkNow:disabled{opacity:.7;cursor:wait}
-</style><body><main id="shell"><div id="quick"><select aria-label="Vista" id="viewMenu"></select><select aria-label="Movimiento" id="motion"></select><button id="fit" aria-label="Reencuadrar" title="Reencuadrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6"/></svg></button><button id="appMobile">Instalar</button></div><button id="appDesktop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="appLabel">Instalar</span></button><output id="notice" role="status" hidden>Enlace de la pose copiado</output><div id="stage"><span id="version">V31.5<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></span></div>
-<header><small>Estudio &nbsp; / &nbsp; V31.5<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></small><h1>Esmeralda</h1></header>
+/* Mobile studio */
+#mast,#mobileControls{display:contents}
+#mast strong,#shell:not(.compact) #light :is(#fit,#more),#shell.clean #mast,#shell.clean #mobileControls{display:none}
+#shell.compact:not(.clean){grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.compact #mast{display:flex;align-items:center;justify-content:space-between;gap:6px;grid-row:1;min-width:0;width:100%;max-width:580px;justify-self:center}
+.compact #mast strong{display:block;font:clamp(20px,6vw,26px) Georgia;letter-spacing:-.8px}
+.compact #version{display:flex;align-items:center;gap:0;position:static;background:var(--paper);border-radius:24px;padding:0 0 0 10px;font-size:11px}
+.compact #version .fps{font-size:11px;min-width:6ch;padding:0 0 0 6px;margin-left:6px}
+.compact .checkVersion{background:none;margin:0;width:40px;height:40px;border-radius:50%}
+.compact #appMobile{align-self:center;height:42px;border-radius:22px;padding:0 14px;font-size:13px}
+.compact #mobileControls{grid-row:3;min-width:0;display:flex;flex-direction:column;justify-self:center;align-self:end;width:100%;max-width:550px;padding:7px;gap:6px;background:var(--paper);border:1px solid var(--stroke);border-radius:23px;box-shadow:0 8px 28px #092f251a;max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+.compact #mobileControls :is(#quick,#light,#dock){border:0;box-shadow:none;padding:0;background:none;max-width:none;flex-shrink:0}
+.compact #mobileControls #quick{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:6px}
+#quick label{position:relative;background:var(--select);font:650 10px system-ui;text-transform:uppercase;letter-spacing:1.1px;border-radius:16px;padding:8px 12px 0;color:var(--muted);height:56px}
+#quick label:last-child{background:var(--green);color:#c2eade}
+#quick label::after{content:'';position:absolute;right:15px;top:22px;width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
+.compact #quick label select{position:absolute;inset:0;appearance:none;height:100%;padding:15px 30px 0 12px;font:650 14px system-ui;letter-spacing:0;background:transparent;color:var(--ink);text-overflow:ellipsis}
+.compact #quick label #motion{background:transparent;color:white}
+#shell.compact #light{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto;gap:2px;border-radius:0}
+#shell.compact #light button{font:600 11px system-ui;gap:5px;height:55px;border-radius:14px;white-space:nowrap}
+#shell.compact #light :is(#turn,#track,#reset,#clean,#linkPose,#png){display:none}
+#shell.compact #light #favorites{order:1}
+#shell.compact #light #more{order:2}
+#shell.compact #light svg{height:21px;width:21px}
+#shell.compact #light #more{background:var(--select)}
+.compact #mobileControls #dock{border-radius:0;border-bottom:1px solid var(--line);padding-bottom:5px}
+.compact #dock #walk{grid-template-columns:41px 34px minmax(40px,1fr) 34px minmax(44px,.55fr) 32px;gap:2px!important;padding:0}
+.compact #walk :is(#play,#prev,#next){height:42px}
+.compact #walk :is(#prev,#next){font-size:28px}
+.compact #dock input{height:36px}
+.compact #dock #rate{font-size:12px}
+.compact #looks button{min-height:39px;font-size:12px}
+.compact #dock #expr{gap:0 9px;padding-top:4px}
+.compact #dock #foot{grid-template-columns:auto 1fr auto;align-items:center}
+.compact #foot #sand{grid-column:auto;background:var(--select);min-height:42px}
+#tools{width:min(420px,96vw);padding:18px;background:var(--paper);border:1px solid var(--stroke);border-radius:26px;color:var(--ink);max-height:92dvh;overflow:auto;overscroll-behavior:contain;box-shadow:var(--raised);backdrop-filter:blur(20px)}
+#tools::backdrop{background:#041f1c70}
+#tools h2{font:26px Georgia;margin:0}
+#closeTools{font-size:23px;background:var(--select);border-radius:50%;padding:0;width:44px;height:44px}
+#actions{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:14px 0}
+#actions button{display:flex;align-items:center;gap:8px;text-align:left;min-height:54px;padding:9px;border:1px solid var(--line);font:600 13px system-ui}
+#actions svg{width:20px;height:20px}
+#actions :disabled{opacity:.45}
+#tools p{margin:0;color:var(--muted);line-height:1.5}
+@media(max-width:550px){
+ #tools{margin:auto auto max(8px,env(safe-area-inset-bottom))}
+ #library button,#appPanel button{min-height:44px}
+ #appPanel{padding:17px}
+ #notice{width:max-content;max-width:90vw}
+}
+@media(max-width:365px){
+ .compact #appMobile{padding:0 10px;font-size:12px}
+ .compact #version{font-size:10px;padding-left:6px}
+ .compact #version .fps{margin-left:4px;padding-left:4px;font-size:10px}
+ .compact #quick label select{font-size:13px;padding-left:9px;padding-right:23px}
+ #quick label{padding-left:9px}
+ #quick label::after{right:10px}
+ .compact #looks button,#shell.compact #light button{font-size:10px}
+}
+@media(max-width:309px){.compact #mast strong{display:none}}
+#shell.compact.land:not(.clean){grid-template-columns:minmax(0,1fr) clamp(294px,42vw,380px);grid-template-rows:auto minmax(0,1fr)}
+.compact.land #mast{grid-column:2}
+.compact.land #mast strong{font-size:19px}
+.compact.land #appMobile{padding:0 8px;font-size:12px}
+.compact.land #stage{grid-column:1;grid-row:1/3}
+.compact.land #mobileControls{grid-column:2;grid-row:2;align-self:center;max-height:100%}
+.compact.land #quick label select{font-size:13px;padding-left:9px;padding-right:24px}
+.compact.land #quick label::after{right:10px}
+.compact.land #quick label{padding-left:9px}
+@media(max-height:350px){
+ .compact.land #looks button{min-height:33px;font-size:11px}
+ #shell.compact.land #light button{height:46px;gap:2px}
+ .compact.land #mobileControls{gap:4px}
+}
+.compact button,.compact select,dialog button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.compact button:active,dialog button:active{transform:scale(.96)}
+#wait{z-index:10}
+.compact #quick label:focus-within{outline:2px solid #48ac8d;outline-offset:1px}
+.compact #mast .checkVersion:hover{color:var(--ink)}
+.compact #mobileControls #light #fit{order:0}
+.compact #stage{border-radius:18px;overflow:hidden}
+.compact.clean #stage{border-radius:0}
+.compact #mobileControls #light #bg svg{stroke-width:1.8}
+.compact #mobileControls #light #favorites{letter-spacing:-.25px}
+.compact #dock #foot label{font-size:11px}
+@media(max-width:340px){.compact #quick label select{font-size:12px}.compact #foot #sand{font-size:11px}}
+#speed{display:none}
+.compact #dock #walk{grid-template-columns:44px 38px minmax(36px,1fr) 38px 56px;gap:3px!important}
+.compact #walk #speed{display:block;padding:0;background:var(--select);min-height:42px;font:650 13px system-ui}
+.compact #walk :is(#rate,#tempo){display:none}
+.compact #walk.adjusting #tempo{display:block;grid-row:2;grid-column:3/-1;width:calc(100% - 8px)}
+.compact #walk.adjusting #rate{display:block;grid-row:2;grid-column:1/3;font-size:0}
+.compact #walk.adjusting #rate:before{content:'Velocidad';font:600 12px system-ui}
+.compact #walk.adjusting #speed{color:white;background:var(--green)}
+.compact #light #bg:focus-visible,.compact #light #spin:focus-visible{outline-offset:-2px}
+</style><body><main id="shell"><div id="mast"><strong>Esmeralda</strong><span id="version">V32<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></span><button id="appMobile">Instalar</button></div><button id="appDesktop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="appLabel">Instalar</span></button><output id="notice" role="status" hidden>Enlace de la pose copiado</output><div id="stage"></div>
+<header><small>Estudio &nbsp; / &nbsp; V32<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></small><h1>Esmeralda</h1></header>
 <nav id="views"><button data-view="0">Cuerpo</button><button data-view="3">Rostro</button><button data-view="4">Espalda</button><button data-view="-1">Mano derecha</button><button data-view="1">Mano izquierda</button><button data-view="2">Pies</button><button data-view="5">Perfil</button><button data-view="6">Plano medio</button><button data-view="7">Desde arriba</button></nav>
 <div id="tip">Arrastra para girar<br>Rueda para acercar<br>Mayús + arrastrar para mover</div>
-<div id="light"><button id="spin">Giro automático</button><button id="bg">Luz · Noche</button><button id="track" aria-pressed="false">Pista</button><button id="turn">Girar 180°</button><button id="reset">Restablecer</button><button id="png" title="Guardar imagen sin fondo">PNG HD</button><button id="clean">Solo modelo</button><button id="linkPose">Copiar enlace</button><button id="favorites" aria-haspopup="dialog">Favoritas</button></div>
-<footer id="dock">
+
+<div id="mobileControls"><div id="quick"><label>Vista<select aria-label="Vista" id="viewMenu"></select></label><label>Movimiento<select aria-label="Movimiento" id="motion"></select></label></div><footer id="dock">
 <div id="modes"><button data-mode="3">Referencia</button><button data-mode="0">Pose T</button><button data-mode="1">Reposo</button><button data-mode="2">Caminar</button><button data-mode="6">Trotar</button><button data-mode="7">Saltar</button><button data-mode="4">Saludar</button><button data-mode="5">Reverencia</button><button data-mode="8">Victoria</button><button data-mode="10">Bailar</button><button data-mode="11">Estirar</button><button data-mode="12">Posar</button><button data-mode="13">Aloha</button><button data-mode="14">Equilibrio</button><button data-mode="9">Secuencia</button></div>
 <div id="looks" role="group" aria-label="Expresiones rápidas" hidden><button>Neutral</button><button>Alegre</button><button>Guiño</button><button>Pícara</button><button>Serena</button></div>
 <span id="expr"  hidden><label for="smile">Sonrisa</label><input id="smile" type="range" min="0" max="100" value="0"><label for="blink">Ojos</label><input id="blink" type="range" min="0" max="100" value="0"><label for="wink">Guiño</label><input id="wink" type="range" min="0" max="100" value="0"><label for="brow">Cejas</label><input id="brow" type="range" min="0" max="100" value="0"><label for="smirk">Picardía</label><input id="smirk" type="range" min="0" max="100" value="0"></span>
 <span id="hand" hidden><label for="curl">Flexión</label><input id="curl" type="range" min="0" max="100" value="0"><label for="spread">Separar</label><input id="spread" type="range" min="0" max="100" value="0"></span>
 <span id="foot" hidden><label for="toes">Elevar dedos</label><input id="toes" type="range" min="0" max="100" value="0"><button id="sand">Ocultar sandalias</button></span>
-<span id="walk" hidden><button id="play" class="primary">Pausar</button><button id="prev" aria-label="Fotograma anterior">‹</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición en la animación"><button id="next" aria-label="Fotograma siguiente">›</button><output id="counter"></output><input type="range" aria-label="Ritmo" min="0.4" max="1.6" step=".1" value="1" id="tempo"><label id="rate">1×</label></span>
-</footer><button id="backUI" aria-label="Mostrar controles" title="Mostrar controles">☰</button><div id="wait">Cargando a Esmeralda…</div></main><dialog id="library" aria-labelledby="favTitle">
+<span id="walk" hidden><button id="play" class="primary">Pausar</button><button id="prev" aria-label="Fotograma anterior">‹</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición en la animación"><button id="next" aria-label="Fotograma siguiente">›</button><output id="counter"></output><input type="range" aria-label="Ritmo" min="0.4" max="1.6" step=".1" value="1" id="tempo"><label id="rate" for="tempo">1×</label><button id="speed" aria-expanded="false" aria-controls="tempo" aria-label="Velocidad de reproducción">1×</button></span>
+</footer><div id="light"><button id="spin">Giro automático</button><button id="bg">Luz · Noche</button><button id="track" aria-pressed="false">Pista</button><button id="turn">Girar 180°</button><button id="reset">Restablecer</button><button id="png" title="Guardar imagen sin fondo">PNG HD</button><button id="clean">Solo modelo</button><button id="linkPose">Copiar enlace</button><button id="favorites" aria-haspopup="dialog">Favoritas</button><button id="fit" aria-label="Reencuadrar" title="Reencuadrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6"/></svg>Ajustar</button><button id="more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Más</button></div></div><button id="backUI" aria-label="Mostrar controles" title="Mostrar controles">☰</button><div id="wait">Cargando a Esmeralda…</div></main><dialog id="tools" aria-labelledby="toolsTitle">
+<div class="favRow"><h2 id="toolsTitle">Herramientas</h2><button id="closeTools" aria-label="Cerrar herramientas">×</button></div>
+<div id="actions"></div>
+<p>Arrastra para girar. Usa dos dedos para acercar o mover el modelo. Toca dos veces para centrarlo.</p>
+</dialog><dialog id="library" aria-labelledby="favTitle">
 <div class="favRow"><h2 id="favTitle">Mis favoritas</h2><button id="closeFav" autofocus aria-label="Cerrar favoritas">×</button></div>
 <p id="storageHint">Estas poses se guardan en este navegador.</p>
 <form id="saveForm" class="favRow"><input id="favName" aria-label="Nombre de la pose" maxlength="42" autocomplete="off"><button class="primary">Guardar</button></form>
@@ -219,4 +318,4 @@ html,body{width:100%;height:100%;overflow:clip}
 <button id="checkNow">Buscar actualizaciones</button>
 </dialog>
 <script src="./app.js?v=31.5"></script>
-<script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=31.4"></script></body></html>
+<script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=32"></script></body></html>

@@ -18,9 +18,9 @@ function resize(){
  const height=Math.floor(min(vv?.height||innerHeight,innerHeight))
  Object.assign(shell.style,{width:width+'px',height:height+'px',transform:'translate3d('+(vv?.pageLeft||0)+'px,'+(vv?.pageTop||0)+'px,0)'})
  Object.assign(document.getElementById("library").style,{position:'fixed',margin:'0',top:((vv?.offsetTop||0)+height/2)+'px',left:((vv?.offsetLeft||0)+width/2)+'px',transform:'translate(-50%,-50%)',maxWidth:(width-12)+'px',maxHeight:(height-12)+'px'})
- compact=width<860||height<570
+ compact=width<860||height<620||matchMedia('(pointer: coarse)').matches&&width<1150
  shell.classList.toggle('compact',compact)
- shell.classList.toggle('land',compact&&width>height&&width>330)
+ shell.classList.toggle('land',compact&&width>height&&width>=550)
  shell.classList.toggle('narrow',width<320||height<415)
 }
 function sizeStage(){
@@ -33,17 +33,38 @@ function sizeStage(){
 resize()
 const viewMenu=$('viewMenu'),motion=$('motion')
 for(const b of document.querySelectorAll('[data-view]'))viewMenu.add(new Option(b.textContent,b.dataset.view))
-const placeholder=new Option('Movimiento','');placeholder.disabled=true;motion.add(placeholder);for(const b of document.querySelectorAll('[data-mode]'))motion.add(new Option(b.textContent,b.dataset.mode))
+const placeholder=new Option('Elegir pose','');placeholder.disabled=true;motion.add(placeholder);for(const b of document.querySelectorAll('[data-mode]'))motion.add(new Option(b.textContent,b.dataset.mode))
 viewMenu.onchange=()=>view(+viewMenu.value)
 motion.onchange=()=>{
  const selected=motion.value;if(!whole())view(0)
  document.querySelector('[data-mode="'+selected+'"]').click()
 }
 $('fit').onclick=()=>view(focus)
+const toolsPanel=$('tools')
+$('more').onclick=()=>{
+ const actions=$('actions')
+ actions.replaceChildren()
+ for(const id of ['turn','track','png','linkPose','clean','reset']){
+  const source=$(id),button=document.createElement('button')
+  button.disabled=source.disabled
+  button.classList.toggle('active',source.classList.contains('active'))
+  const label={png:'Guardar PNG',clean:'Solo modelo',linkPose:'Copiar enlace',reset:'Restablecer',track:runway?'Quitar pista':'Mostrar pista'}[id]||source.title
+  button.append(source.querySelector('svg').cloneNode(true),label)
+  button.onclick=()=>{toolsPanel.close();source.click()}
+  actions.append(button)
+ }
+ toolsPanel.showModal()
+ toolsPanel.scrollTop=0
+}
+$('closeTools').onclick=()=>toolsPanel.close()
+toolsPanel.onclick=e=>{
+ const r=toolsPanel.getBoundingClientRect()
+ if(e.target===toolsPanel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))toolsPanel.close()
+}
 function shortLabels(){
  viewMenu.value=focus
  motion.value=whole()?(sequence?9:mode):''
- const labels={favorites:'Favor.',spin:spin?'Parar giro':'Girar',linkPose:'Enlace',bg:lights[(lighting+1)%4][0],track:'Pista',turn:focus===3?'Ángulo':whole()?'180°':'Voltear',reset:'Inicio',png:'PNG',clean:'Ocultar'}
+ const labels={favorites:'Favoritas',spin:spin?'Detener':'Girar',linkPose:'Enlace',bg:lights[(lighting+1)%4][0],track:'Pista',turn:focus===3?'Ángulo':whole()?'180°':'Voltear',reset:'Inicio',png:'PNG',clean:'Ocultar'}
  for(const [id,label] of Object.entries(labels)){
   const b=$(id),n=b.lastChild
   if(!n||n.nodeType!==3)continue
@@ -271,7 +292,7 @@ function withIcons(){
  paths.splice(6,0,'M4 20c4-3 3-5 3-7A7 7 0 1 1 19 9l2 4h-3v4h-5v3','M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14H4ZM8 19v-2a4 4 0 0 1 8 0v2M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0')
  paths.push('M12 2l3.1 6.4 7.1 1-5.1 5 1.2 7.1L12 18l-6.3 3.5 1.2-7.1-5.1-5 7.1-1Z')
  paths.splice(8,0,'M12 2v9m-4-4 4 4 4-4M3 16q9-8 18 0-9 9-18 0M14 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0')
- document.querySelectorAll('nav button,#light button').forEach((b,i)=>{
+ document.querySelectorAll('nav button,#light button:not(#fit):not(#more)').forEach((b,i)=>{
  if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>')
  })
 }
@@ -301,6 +322,8 @@ function ui(){
  $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias';withIcons();shortLabels()
 }
 function view(f){
+ $('walk').classList.remove('adjusting')
+ $('speed').setAttribute('aria-expanded','false')
  restoreShoes()
  panX=panY=0;blend=null;focus=f;zoom=1;yaw=f===4?PI:f===5?PI/2:f===2?.37:0;pitch=f===7?1.39:f===3?.015:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
  spin=false
@@ -313,7 +336,7 @@ function startMode(next){
  ui();draw()
 }
 function tick(now){
- if(document.hidden||library.open||$("appPanel").open){last=0;resetFPS();requestAnimationFrame(tick);return}
+ if(document.hidden||$('tools').open||library.open||$("appPanel").open){last=0;resetFPS();requestAnimationFrame(tick);return}
  sampleFPS(now)
  const dt=last?clamp((now-last)*.001,0,.1):0;last=now
  if(spin)yaw=(yaw+dt*.48)%tau
@@ -336,7 +359,11 @@ function tick(now){
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(+b.dataset.view))
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{b.blur();panX=panY=0;zoom=1;sequence=+b.dataset.mode===9;index=0;startMode(sequence?reel[0][0]:+b.dataset.mode)})
 $('play').onclick=()=>{blend=null;playing=!playing;ui();draw()}
-$('tempo').oninput=()=>$('rate').textContent=(+$('tempo').value).toFixed(1).replace('.',',')+'×'
+$('speed').onclick=()=>{
+ const open=$('walk').classList.toggle('adjusting')
+ $('speed').setAttribute('aria-expanded',String(open))
+}
+$('tempo').oninput=()=>$('speed').textContent=$('rate').textContent=(+$('tempo').value).toFixed(1).replace('.',',')+'×'
 $('spread').oninput=$('curl').oninput=$('toes').oninput=draw
 let hiddenForSole=false
 function restoreShoes(){
@@ -541,7 +568,7 @@ function step(dir){
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
 function cleanView(active){
  shell.classList.toggle('clean',active)
- ;(active?$('backUI'):$('clean')).focus({preventScroll:true})
+ ;(active?$('backUI'):compact?$('more'):$('clean')).focus({preventScroll:true})
  draw()
 }
 $('clean').onclick=()=>cleanView(true)
@@ -569,7 +596,7 @@ $('png').onclick=()=>{
  }
 }
 onkeydown=e=>{
- if(library.open||$("appPanel").open||e.target.matches("select,input,textarea")||e.ctrlKey||e.metaKey||e.altKey)return
+ if($('tools').open||library.open||$("appPanel").open||e.target.matches("select,input,textarea")||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.code==='Escape'&&shell.classList.contains('clean'))cleanView(false)
  if(e.target.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.code))step(e.code==='ArrowLeft'?-1:1)
  if(e.code==='Space'&&whole()&&ranges[mode]&&(e.target.tagName!=='BUTTON'||e.target===$('backUI'))){e.preventDefault();$('play').click()}}
