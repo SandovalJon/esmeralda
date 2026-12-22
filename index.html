@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Explora a Esmeralda en 3D. Gira el modelo, cambia su expresión y reproduce el ciclo de marcha."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23154e43%22/%3E%3Cpath d=%22M32 7L54 28 32 57 10 28Z%22 fill=%22%23b2f5cb%22/%3E%3C/svg%3E"><title>Esmeralda · Estudio 17</title>
+<meta name="description" content="Explora a Esmeralda en 3D. Gira el modelo, cambia su expresión y reproduce el ciclo de marcha."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23154e43%22/%3E%3Cpath d=%22M32 7L54 28 32 57 10 28Z%22 fill=%22%23b2f5cb%22/%3E%3C/svg%3E"><title>Esmeralda · Estudio 18</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#193c34;--muted:#476b60;--paper:#ffffffeb;--stroke:#ffffffcc;--line:#21493620;--green:#105342;--select:#def1e7;--raised:0 8px 34px #213d3112}
@@ -40,7 +40,7 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:no
 #fit svg{width:20px;height:20px}
 .compact #dock{grid-row:3;align-items:stretch}
 .compact #dock:has(> [hidden]#expr):has(> [hidden]#hand):has(> [hidden]#foot):has(> [hidden]#walk){display:none}
-.compact #light{grid-row:4;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.compact #light{grid-row:4;display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
 .compact #light button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;width:100%;height:48px;padding:3px 0;white-space:normal;font:600 10px system-ui;text-align:center}
 .compact #light svg{height:18px;width:18px}
 .compact #dock span{min-width:0;white-space:normal;padding:0 3px;gap:4px;font:500 12px system-ui}
@@ -60,7 +60,7 @@ html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:no
 .narrow #foot{grid-template-columns:1fr 1fr}
 .narrow #sand{grid-column:1/-1;padding:3px}
 .compact.land{grid-template-columns:minmax(0,1fr) 46px;grid-template-rows:auto minmax(0,1fr) auto}
-.land #light{grid-row:1/4;grid-column:2;grid-template-columns:1fr;grid-template-rows:repeat(8,minmax(0,1fr));min-height:0}
+.land #light{grid-row:1/4;grid-column:2;grid-template-columns:1fr;grid-template-rows:repeat(9,minmax(0,1fr));min-height:0}
 .land #light button{font-size:0;gap:0;height:100%;min-height:0;padding:0}
 .land #quick,.land #dock,.land #stage{grid-column:1}
 .land #quick select,.land #fit,.land #walk button{height:30px}
@@ -116,15 +116,39 @@ body[data-light="3"]{background:radial-gradient(ellipse at 58% 38%,#67456d,#2424
 
 @media(min-width:1001px) and (max-width:1120px){#shell:not(.compact) #modes button{padding-inline:7px}}
 @media(max-width:910px){#shell:not(.compact) #modes button{padding-inline:4px}}
+#library{box-sizing:border-box;width:min(395px,94vw);max-width:94vw;max-height:90dvh;color:var(--ink);background:var(--paper);border:1px solid var(--stroke);border-radius:22px;padding:18px;box-shadow:0 24px 80px #001b1650;backdrop-filter:blur(18px)}
+#library::backdrop{background:#071e245e}
+#favTitle{margin:0;font:26px Georgia,serif}
+#closeFav{font-size:24px;padding:4px 10px}
+#storageHint{font-size:13px;color:var(--muted);margin:6px 0 16px}
+.favRow,#savedList>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#favName{box-sizing:border-box;min-width:0;flex:1;height:40px;font:16px system-ui;background:transparent;color:inherit;border:1px solid var(--line);border-radius:10px;padding:0 10px;user-select:text}
+#favName::placeholder{color:var(--muted)}
+#favStatus{font-size:13px;min-height:22px;padding-top:6px}
+#savedList{max-height:42dvh;overflow:auto;overscroll-behavior:contain;font-size:13px;color:var(--muted)}
+#savedList>div{border-top:1px solid var(--line);padding:4px 0}
+#savedList button:first-child{text-align:left;flex:1;color:var(--ink);overflow-wrap:anywhere}
+#savedList button:last-child,#undoFav{font-size:12px;padding:9px}
+@media(max-width:400px){#library{padding:12px}#shell.compact:not(.narrow):not(.land) #light button{font-size:8px}#shell.compact #light{gap:0}}
+@media(max-height:660px){#shell:not(.compact) #light button{padding-block:6px}#shell:not(.compact) #light{top:44%}}
+@media(min-width:860px) and (max-width:1160px){#shell:not(.compact) #modes button{padding-inline:4px;font-size:12px}}
+@media(min-width:860px) and (max-width:915px){#shell:not(.compact) #modes{gap:2px}}
 </style><body><main id="shell"><div id="quick"><select aria-label="Vista" id="viewMenu"></select><select aria-label="Movimiento" id="motion"></select><button id="fit" aria-label="Reencuadrar" title="Reencuadrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6"/></svg></button></div><output id="notice" role="status" hidden>Enlace de la pose copiado</output><div id="stage"></div>
-<header><small>Estudio &nbsp; / &nbsp; 17</small><h1>Esmeralda</h1></header>
+<header><small>Estudio &nbsp; / &nbsp; 18</small><h1>Esmeralda</h1></header>
 <nav id="views"><button data-view="0">Cuerpo</button><button data-view="3">Rostro</button><button data-view="4">Espalda</button><button data-view="-1">Mano derecha</button><button data-view="1">Mano izquierda</button><button data-view="2">Pies</button><button data-view="5">Perfil</button><button data-view="6">Plano medio</button><button data-view="7">Desde arriba</button></nav>
 <div id="tip">Arrastra para girar<br>Rueda para acercar<br>Mayús + arrastrar para mover</div>
-<div id="light"><button id="spin">Giro automático</button><button id="bg">Luz · Noche</button><button id="track" aria-pressed="false">Pista</button><button id="turn">Girar 180°</button><button id="reset">Restablecer</button><button id="png" title="Guardar imagen sin fondo">PNG HD</button><button id="clean">Solo modelo</button><button id="linkPose">Copiar enlace</button></div>
+<div id="light"><button id="spin">Giro automático</button><button id="bg">Luz · Noche</button><button id="track" aria-pressed="false">Pista</button><button id="turn">Girar 180°</button><button id="reset">Restablecer</button><button id="png" title="Guardar imagen sin fondo">PNG HD</button><button id="clean">Solo modelo</button><button id="linkPose">Copiar enlace</button><button id="favorites" aria-haspopup="dialog">Favoritas</button></div>
 <footer id="dock">
-<div id="modes"><button data-mode="3">Referencia</button><button data-mode="0">Pose T</button><button data-mode="1">Reposo</button><button data-mode="2">Caminar</button><button data-mode="6">Trotar</button><button data-mode="7">Saltar</button><button data-mode="4">Saludar</button><button data-mode="5">Reverencia</button><button data-mode="8">Victoria</button><button data-mode="10">Bailar</button><button data-mode="11">Estirar</button><button data-mode="12">Posar</button><button data-mode="13">Aloha</button><button data-mode="9">Secuencia</button></div>
+<div id="modes"><button data-mode="3">Referencia</button><button data-mode="0">Pose T</button><button data-mode="1">Reposo</button><button data-mode="2">Caminar</button><button data-mode="6">Trotar</button><button data-mode="7">Saltar</button><button data-mode="4">Saludar</button><button data-mode="5">Reverencia</button><button data-mode="8">Victoria</button><button data-mode="10">Bailar</button><button data-mode="11">Estirar</button><button data-mode="12">Posar</button><button data-mode="13">Aloha</button><button data-mode="14">Equilibrio</button><button data-mode="9">Secuencia</button></div>
 <span id="expr" hidden><label for="smile">Sonrisa</label><input id="smile" type="range" min="0" max="100" value="0"><label for="blink">Ojos</label><input id="blink" type="range" min="0" max="100" value="0"><label for="wink">Guiño</label><input id="wink" type="range" min="0" max="100" value="0"><label for="brow">Cejas</label><input id="brow" type="range" min="0" max="100" value="0"><label for="smirk">Picardía</label><input id="smirk" type="range" min="0" max="100" value="0"></span>
 <span id="hand" hidden><label for="curl">Flexión</label><input id="curl" type="range" min="0" max="100" value="0"><label for="spread">Separar</label><input id="spread" type="range" min="0" max="100" value="0"></span>
 <span id="foot" hidden><label for="toes">Elevar dedos</label><input id="toes" type="range" min="0" max="100" value="0"><button id="sand">Ocultar sandalias</button></span>
 <span id="walk" hidden><button id="play" class="primary">Pausar</button><button id="prev" aria-label="Fotograma anterior">‹</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición en la animación"><button id="next" aria-label="Fotograma siguiente">›</button><output id="counter"></output><input type="range" aria-label="Ritmo" min="0.4" max="1.6" step=".1" value="1" id="tempo"><label id="rate">1×</label></span>
-</footer><button id="backUI" aria-label="Mostrar controles" title="Mostrar controles">☰</button><div id="wait">Cargando a Esmeralda…</div></main><script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=17"></script></body></html>
+</footer><button id="backUI" aria-label="Mostrar controles" title="Mostrar controles">☰</button><div id="wait">Cargando a Esmeralda…</div></main><dialog id="library" aria-labelledby="favTitle">
+<div class="favRow"><h2 id="favTitle">Mis favoritas</h2><button id="closeFav" autofocus aria-label="Cerrar favoritas">×</button></div>
+<p id="storageHint">Estas poses se guardan en este navegador.</p>
+<form id="saveForm" class="favRow"><input id="favName" aria-label="Nombre de la pose" maxlength="42" autocomplete="off"><button class="primary">Guardar</button></form>
+<div class="favRow"><output id="favStatus" role="status"></output><button id="undoFav" hidden>Deshacer</button></div>
+<div id="savedList"></div>
+</dialog>
+<script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=18"></script></body></html>

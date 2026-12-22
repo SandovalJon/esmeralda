@@ -1,12 +1,14 @@
-# Esmeralda · Estudio 17
+# Esmeralda · Estudio 18
 
 [Explorar el modelo interactivo](https://sandovaljon.github.io/esmeralda/)
 
 Puedes elegir la pose de referencia o la pose T, observar la respiración en reposo, caminar, trotar, saltar, saludar o hacer una reverencia. Activa Pista para ver el desplazamiento del suelo al caminar o trotar. Ajusta la velocidad y arrastra la barra de tiempo para estudiar una postura. Pulsa espacio para pausar o reanudar la animación.
 
-Elige Victoria para ver el guiño y la señal de la V. Bailar alterna los brazos y cambia el peso de un pie al otro. Estirar eleva los brazos e inclina el torso. Posar combina un giro de cabeza con una sonrisa de lado. Aloha es un saludo con el pulgar y el meñique extendidos. Secuencia reproduce los once movimientos en bucle. La vista Plano medio sigue al personaje durante la animación y Perfil muestra el apoyo de los pies de lado.
+Elige Victoria para ver el guiño y la señal de la V. Bailar alterna los brazos y cambia el peso de un pie al otro. Estirar eleva los brazos e inclina el torso. Posar combina un giro de cabeza con una sonrisa de lado. Aloha es un saludo con el pulgar y el meñique extendidos. Equilibrio combina el apoyo en una pierna con una extensión de brazos. Secuencia reproduce los doce movimientos en bucle. La vista Plano medio sigue al personaje durante la animación y Perfil muestra el apoyo de los pies de lado.
 
 En Rostro, usa Picardía para levantar una ceja y una comisura. Puedes combinarla con Sonrisa y Guiño. Los enlaces anteriores siguen funcionando.
+
+Pulsa la estrella de Favoritas para guardar la pose actual con un nombre. Elige una pose de la lista para abrirla en pausa. Se guarda en este navegador y dispositivo. Para llevarla a otro, usa Copiar enlace.
 
 Pulsa Luz para alternar entre día, noche, ocaso y neón. Copiar enlace guarda en el portapapeles una dirección que abre la pose en pausa con la cámara y la iluminación elegidas.
 
@@ -29,7 +31,7 @@ Desde el directorio del proyecto, ejecuta `python -m http.server 8090` y abre [l
 ## Archivos
 
 - `index.html` y `visor.js` contienen la interfaz y el visor.
-- `estudio17.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
+- `estudio18.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
 - `vendor/` incluye Three.js y el decodificador de meshoptimizer con sus licencias MIT.
 
 

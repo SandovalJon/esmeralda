@@ -17,6 +17,7 @@ function resize(){
  const width=Math.floor(vv?.width||document.documentElement.clientWidth)
  const height=Math.floor(vv?.height||innerHeight)
  Object.assign(shell.style,{width:width+'px',height:height+'px',transform:'translate3d('+(vv?.pageLeft||0)+'px,'+(vv?.pageTop||0)+'px,0)'})
+ Object.assign(document.getElementById("library").style,{position:'fixed',margin:'0',top:((vv?.offsetTop||0)+height/2)+'px',left:((vv?.offsetLeft||0)+width/2)+'px',transform:'translate(-50%,-50%)',maxWidth:(width-12)+'px',maxHeight:(height-12)+'px'})
  compact=width<860||height<570
  shell.classList.toggle('compact',compact)
  shell.classList.toggle('land',compact&&width>height&&width>330)
@@ -42,7 +43,7 @@ $('fit').onclick=()=>view(focus)
 function shortLabels(){
  viewMenu.value=focus
  motion.value=whole()?(sequence?9:mode):''
- const labels={spin:spin?'Parar giro':'Girar',linkPose:'Enlace',bg:lights[(lighting+1)%4][0],track:'Pista',turn:focus===3?'Ángulo':whole()?'180°':'Voltear',reset:'Inicio',png:'PNG',clean:'Ocultar'}
+ const labels={favorites:'Favor.',spin:spin?'Parar giro':'Girar',linkPose:'Enlace',bg:lights[(lighting+1)%4][0],track:'Pista',turn:focus===3?'Ángulo':whole()?'180°':'Voltear',reset:'Inicio',png:'PNG',clean:'Ocultar'}
  for(const [id,label] of Object.entries(labels)){
   const b=$(id),n=b.lastChild
   if(!n||n.nodeType!==3)continue
@@ -66,14 +67,14 @@ light(4,6,4,0xffefda,1.78);light(-4,1,3,0xffecd8,.43);light(-3,3,-4,0xb5eeff,2.2
 scene.fog=null
 
 let headBone,sequence=false,index=0
-const reel=[[4,1],[2,3],[6,4],[7,1],[8,1],[10,2],[11,1],[12,1],[13,1],[5,1],[1,1]]
+const reel=[[4,1],[2,3],[6,4],[7,1],[8,1],[10,2],[11,1],[12,1],[13,1],[14,1],[5,1],[1,1]]
 let spin=false,faces=[],mode=3,focus=0,yaw=.04,pitch=.035,zoom=1,playing=false,frame=33,last=0,mix,tips=[],digits=[],shoes=[],shown=true,ready=false
 const target=new T.Vector3(),rot=new T.Quaternion(),axis=new T.Vector3(1,0,0)
 const disk=document.createElement('canvas');disk.width=disk.height=256;let c=disk.getContext('2d'),grad=c.createRadialGradient(128,128,0,128,128,128)
 grad.addColorStop(0,'#142224bb');grad.addColorStop(.4,'#14222455');grad.addColorStop(1,'#14222400');c.fillStyle=grad;c.fillRect(0,0,256,256)
 let shadow=new T.Mesh(new T.PlaneGeometry(1.24,.74),new T.MeshBasicMaterial({map:new T.CanvasTexture(disk),transparent:true,opacity:.42,depthWrite:false}))
 shadow.rotation.x=-PI/2;shadow.position.set(0,-.002,.06);scene.add(shadow)
-const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24],7:[445,72],8:[529,78],10:[619,96],11:[727,138],12:[877,108],13:[997,90]}
+const ranges={1:[97,120],2:[33,32],4:[229,60],5:[301,96],6:[409,24],7:[445,72],8:[529,78],10:[619,96],11:[727,138],12:[877,108],13:[997,90],14:[1099,156]}
 const whole=()=>focus===0||focus>=4
 const actions=[],lids=[],contacts=[]
 // Reference marks move opposite to the stride, using the same animation clock.
@@ -148,14 +149,14 @@ function draw(){
  const base=openStage?H-3:$('dock').getBoundingClientRect().top-shell.getBoundingClientRect().top-12
  const usable=max(1,base-top)
  const room=openStage?W:max(1,W-2*($('views').offsetLeft+$('views').offsetWidth+10))
- const span=m=>m===13?1.32:m===12?1.14:m===11?1.96:m===10?1.72:m===8?1.2:m===0?1.94:m===7?1.7:m===6?1.34:m===4?1.12:m===5?1.16:.91
+ const span=m=>m===14?2.08:m===13?1.32:m===12?1.14:m===11?1.96:m===10?1.72:m===8?1.2:m===0?1.94:m===7?1.7:m===6?1.34:m===4?1.12:m===5?1.16:.91
  const weight=blend?smooth(performance.now()-blend.start,0,270):1
  const width=hand?.29:feet?.41:face?.395:focus===6?.92:T.MathUtils.lerp(span(blend?.mode??mode),span(mode),weight)
  const jump=whole()?T.MathUtils.lerp([7,11].includes(blend?.mode)?1:0,[7,11].includes(mode)?1:0,weight):0
  let height=max((hand?.254:feet?.455:face?.48:focus===6?.84:1.87+.39*jump)*H/usable,width*H/room)/zoom
  // Keep a square envelope for the overhead orbit, including outstretched arms.
  if(focus===7){
-  const bounds=m=>m===3?.92:m===1?.94:m===0||m===11?1.99:m===4||m===8||m===13?1.6:m===7?2.09:m===10?1.82:m===6?1.41:1.27
+  const bounds=m=>m===14?2.08:m===3?.92:m===1?.94:m===0||m===11?1.99:m===4||m===8||m===13?1.6:m===7?2.09:m===10?1.82:m===6?1.41:1.27
   const box=T.MathUtils.lerp(bounds(blend?.mode??mode),bounds(mode),weight)
   const overhead=smooth(pitch,.72,1.39)
   const extent=max(box,1.87+.39*jump)
@@ -189,7 +190,7 @@ function draw(){
  let lid=0
  if(face)lid=Number($('blink').value)/100
  else if(whole()&&ranges[mode]){
-  const beats=mode===13?[[1008,1011,1015]]:mode===12?[[888,891,895],[941,944,948]]:mode===11?[[775,781,811,804]]:mode===10?[[648,651,655]]:mode===7?[[482,485,489]]:mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
+  const beats=mode===14?[[1131,1134,1138],[1211,1214,1219]]:mode===13?[[1008,1011,1015]]:mode===12?[[888,891,895],[941,944,948]]:mode===11?[[775,781,811,804]]:mode===10?[[648,651,655]]:mode===7?[[482,485,489]]:mode===1?[[138,141,146],[208,211,215]]:mode===4?[[237,240,244]]:mode===5?[[326,332,365,357]]:mode===2&&cycleIndex%3===0?[[41,44,48]]:mode===6&&cycleIndex%4===2?[[416,419,422]]:[]
   for(const [a,b,c,d=b] of beats)lid=max(lid,smooth(frame,a,b)*(1-smooth(frame,d,c)))
  }
  const wink=face?Number($('wink').value)/100:whole()&&mode===8?smooth(frame,555,559)*(1-smooth(frame,567,572)):0
@@ -221,7 +222,7 @@ function draw(){
  o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,$('toes').value*.0039))
  }
  const smirk=max(+$('smirk').value/100,whole()&&mode===12?smooth(frame,887,913)*(1-smooth(frame,944,985)):0)
- for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===13?.64*sin(PI*(frame-997)/90):whole()&&mode===11?.42*sin(PI*(frame-727)/138):whole()&&mode===10?.56+.12*sin(tau*(frame-619)/96):whole()&&mode===8?.86*sin(PI*(frame-529)/78):whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100
+ for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===14?.34*sin(PI*(frame-1099)/156):whole()&&mode===13?.64*sin(PI*(frame-997)/90):whole()&&mode===11?.42*sin(PI*(frame-727)/138):whole()&&mode===10?.56+.12*sin(tau*(frame-619)/96):whole()&&mode===8?.86*sin(PI*(frame-529)/78):whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100
   // Leave room for the raised corner when combining both smiles.
   m.morphTargetInfluences[0]*=1-.56*smirk
   m.morphTargetInfluences[1]*=1-.48*smirk
@@ -246,6 +247,7 @@ function withIcons(){
  paths.push("M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6")
  paths.push("M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2")
  paths.splice(6,0,'M4 20c4-3 3-5 3-7A7 7 0 1 1 19 9l2 4h-3v4h-5v3','M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14H4ZM8 19v-2a4 4 0 0 1 8 0v2M15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0')
+ paths.push('M12 2l3.1 6.4 7.1 1-5.1 5 1.2 7.1L12 18l-6.3 3.5 1.2-7.1-5.1-5 7.1-1Z')
  paths.splice(8,0,'M12 2v9m-4-4 4 4 4-4M3 16q9-8 18 0-9 9-18 0M14 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0')
  document.querySelectorAll('nav button,#light button').forEach((b,i)=>{
  if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>')
@@ -272,6 +274,7 @@ function startMode(next){
  ui();draw()
 }
 function tick(now){
+ if(library.open){last=0;requestAnimationFrame(tick);return}
  const dt=last?clamp((now-last)*.001,0,.1):0;last=now
  if(spin)yaw=(yaw+dt*.48)%tau
  if(playing&&whole()){
@@ -328,14 +331,14 @@ function snapshot(){
  const values=[focus,mode,frame,yaw%tau,pitch,zoom,lighting,+shown,+runway,cycleIndex%12,travel,...sliders.map(k=>+$(k).value),panX,panY]
  return '#pose='+values.map(x=>+x.toFixed(4)).join(',')
 }
-function openPose(){
- if(!location.hash.startsWith('#pose='))return
- const data=location.hash.slice(6).split(',').map(Number)
+function openPose(hash=location.hash){
+ if(!hash.startsWith('#pose='))return
+ const data=hash.slice(6).split(',').map(Number)
  const [f,m,t,y,p,z,l,s,r,cycle,road,...controls]=data
  if(controls.length===8)controls.push(0) // Links made in V14 and V15
  const offset=controls.length===sliders.length+2?controls.splice(-2):[0,0]
  if(controls.length!==sliders.length||!data.every(Number.isFinite)||
- ![-1,0,1,2,3,4,5,6,7].includes(f)||![0,1,2,3,4,5,6,7,8,10,11,12,13].includes(m)||
+ ![-1,0,1,2,3,4,5,6,7].includes(f)||![0,1,2,3,4,5,6,7,8,10,11,12,13,14].includes(m)||
  ![0,1,2,3].includes(l))return
  sequence=playing=spin=false;cycleIndex=Math.floor(cycle)%12;travel=road%2;blend=null
  focus=f;mode=m;pitch=clamp(p,-1.565,1.565);yaw=y%tau;zoom=clamp(z,.4,5)
@@ -346,10 +349,72 @@ function openPose(){
  runway=!!r;$('track').classList.toggle('active',runway);$('track').setAttribute('aria-pressed',String(runway))
  sandals(!!s);relight(l)
 }
+const library=$('library'),storageKey='esmeralda.favoritas.v1'
+let favorites=[],undoEntry=null
+function readFavorites(){
+ try{
+  const data=JSON.parse(localStorage.getItem(storageKey)||'[]')
+  if(Array.isArray(data))favorites=data.filter(x=>x&&typeof x.name==='string'&&typeof x.pose==='string'&&x.pose.startsWith('#pose='))
+ }catch{$('storageHint').textContent='El almacenamiento local no está disponible. Copia el enlace para conservar la pose.'}
+}
+function saveFavorites(){
+ try{localStorage.setItem(storageKey,JSON.stringify(favorites))}
+ catch{$('storageHint').textContent='Solo se guardó en esta pestaña. Copia el enlace antes de cerrarla.'}
+ renderFavorites()
+}
+function renderFavorites(){
+ const list=$('savedList')
+ list.replaceChildren()
+ if(!favorites.length)list.textContent='Aún no tienes favoritas.'
+ for(const item of favorites){
+  const row=document.createElement('div'),load=document.createElement('button'),del=document.createElement('button')
+  load.textContent=item.name
+  load.title='Abrir '+item.name
+  load.onclick=()=>{library.close();openPose(item.pose)}
+  del.textContent='Quitar'
+  del.setAttribute('aria-label','Quitar '+item.name)
+  del.onclick=()=>{
+   undoEntry={item,index:favorites.indexOf(item)}
+   favorites.splice(undoEntry.index,1)
+   saveFavorites();$('favStatus').textContent='Pose retirada.'
+  }
+  row.append(load,del);list.append(row)
+ }
+ $('undoFav').hidden=!undoEntry
+}
+$('undoFav').onclick=()=>{
+ if(!undoEntry)return
+ favorites.splice(undoEntry.index,0,undoEntry.item);undoEntry=null;saveFavorites()
+ $('favStatus').textContent='Pose recuperada.'
+}
+$('favorites').onclick=()=>{
+ if(!ready)return
+ blend=null;draw();readFavorites();renderFavorites()
+ const title=whole()?document.querySelector('[data-mode="'+mode+'"]').textContent:viewMenu.selectedOptions[0].text
+ $('favName').placeholder=title+(whole()&&ranges[mode]?' · '+Math.round(frame-ranges[mode][0]):'')
+ $('favName').value='';$('favStatus').textContent=''
+ library.showModal()
+}
+$('closeFav').onclick=()=>library.close()
+library.onclose=()=>{last=0}
+$('saveForm').onsubmit=e=>{
+ e.preventDefault()
+ const name=$('favName').value.trim()||$('favName').placeholder
+ const pose=snapshot()
+ if(favorites.some(x=>x.pose===pose&&x.name===name)){
+  $('favStatus').textContent='Ya está en tus favoritas.';return
+ }
+ favorites.unshift({name,pose});saveFavorites();$('savedList').scrollTop=0
+ $('favStatus').textContent='Pose guardada.'
+}
+window.addEventListener('storage',e=>{
+ if(e.key===storageKey&&library.open){readFavorites();renderFavorites()}
+})
+
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=17':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=18':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -441,7 +506,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V17.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V18.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  }finally{
@@ -451,16 +516,17 @@ $('png').onclick=()=>{
  }
 }
 onkeydown=e=>{
+ if(library.open)return
  if(e.code==='Escape'&&shell.classList.contains('clean'))cleanView(false)
  if(e.target.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.code))step(e.code==='ArrowLeft'?-1:1)
  if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./estudio17.bin')
+ const res=await fetch('./estudio18.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader()
  let size=0
- const total=Number(res.headers.get('content-length'))||10146498
+ const total=Number(res.headers.get('content-length'))||10529112
  const compressed=new ReadableStream({
   async pull(controller){
    const {done,value}=await reader.read()
