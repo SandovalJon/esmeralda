@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-title" content="Esmeralda">
 <link rel="icon" type="image/png" href="./esmeralda-192.png">
 <link rel="apple-touch-icon" href="./esmeralda-180.png">
-<title>Esmeralda · Estudio 30</title>
+<title>Esmeralda · Estudio 31</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#193c34;--muted:#476b60;--paper:#ffffffeb;--stroke:#ffffffcc;--line:#21493620;--green:#105342;--select:#def1e7;--raised:0 8px 34px #213d3112}
@@ -167,10 +167,15 @@ html,body{width:100%;height:100%;overflow:clip}
 #appStatus[data-ready=true]::before{content:'✓ ';color:#239875}
 #appPanel small{display:block;font:12px/1.4 system-ui;letter-spacing:0;text-transform:none;color:var(--muted)}
 #appPanel small::before{content:none}
-#appAction{width:100%;margin-top:18px}
+#appAction,#appRetry{width:100%;margin-top:12px;min-height:44px}
+#appPanel{overscroll-behavior:contain;overflow-y:auto}
+#appSteps{padding-left:21px;line-height:1.4;margin:8px 0 14px}
+#appSteps li+li{margin-top:7px}
+#appSteps li::marker{font-weight:bold;color:var(--muted)}
+@media(max-height:460px){#appPanel{padding:14px}#appPanel img{width:34px;height:34px}#appTitle{font-size:21px;margin-top:0}#appPanel small{display:none}}
 @media(max-height:650px){#appDesktop{top:5px;right:14px;padding:7px 12px}}
 </style><body><main id="shell"><div id="quick"><select aria-label="Vista" id="viewMenu"></select><select aria-label="Movimiento" id="motion"></select><button id="fit" aria-label="Reencuadrar" title="Reencuadrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6"/></svg></button><button id="appMobile"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button></div><button id="appDesktop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="appLabel">Instalar</span></button><output id="notice" role="status" hidden>Enlace de la pose copiado</output><div id="stage"></div>
-<header><small>Estudio &nbsp; / &nbsp; 30</small><h1>Esmeralda</h1></header>
+<header><small>Estudio &nbsp; / &nbsp; 31</small><h1>Esmeralda</h1></header>
 <nav id="views"><button data-view="0">Cuerpo</button><button data-view="3">Rostro</button><button data-view="4">Espalda</button><button data-view="-1">Mano derecha</button><button data-view="1">Mano izquierda</button><button data-view="2">Pies</button><button data-view="5">Perfil</button><button data-view="6">Plano medio</button><button data-view="7">Desde arriba</button></nav>
 <div id="tip">Arrastra para girar<br>Rueda para acercar<br>Mayús + arrastrar para mover</div>
 <div id="light"><button id="spin">Giro automático</button><button id="bg">Luz · Noche</button><button id="track" aria-pressed="false">Pista</button><button id="turn">Girar 180°</button><button id="reset">Restablecer</button><button id="png" title="Guardar imagen sin fondo">PNG HD</button><button id="clean">Solo modelo</button><button id="linkPose">Copiar enlace</button><button id="favorites" aria-haspopup="dialog">Favoritas</button></div>
@@ -191,9 +196,11 @@ html,body{width:100%;height:100%;overflow:clip}
 <dialog id="appPanel" aria-labelledby="appTitle">
 <div class="favRow"><img src="./esmeralda-192.png" width="54" height="54" alt=""><button id="appClose" aria-label="Cerrar">×</button></div>
 <h2 id="appTitle">Instalar Esmeralda</h2><p id="appHint"></p>
+<ol id="appSteps" hidden></ol>
 <output id="appStatus" role="status">Preparando el acceso sin conexión…</output>
 <small>El visor y el modelo ocupan unos 15 MB. Espera a que termine la descarga antes de desconectarte.</small>
-<button id="appAction" class="primary" hidden>Instalar</button>
+<button id="appAction" class="primary">Instalar paso a paso</button>
+<button id="appRetry" hidden>Reintentar descarga</button>
 </dialog>
-<script src="./app.js?v=30"></script>
-<script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=30"></script></body></html>
+<script src="./app.js?v=31"></script>
+<script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=31"></script></body></html>

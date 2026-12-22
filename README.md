@@ -1,10 +1,10 @@
-# Esmeralda · Estudio 30
+# Esmeralda · Estudio 31
 
 [Explorar el modelo interactivo](https://sandovaljon.github.io/esmeralda/)
 
 ## Instalar la aplicación
 
-Abre el [visor](https://sandovaljon.github.io/esmeralda/) con conexión. Toca el icono de descarga o pulsa Instalar. En iPhone o iPad, usa Compartir en Safari y elige Añadir a pantalla de inicio. Espera a que aparezca «Listo para usar sin conexión» antes de cerrar la página. El navegador puede liberar la copia local si falta espacio o se borran los datos del sitio. Abre el visor con conexión para descargarla de nuevo. Se requiere WebGL 2 con aceleración gráfica.
+Abre [Instalar Esmeralda](https://sandovaljon.github.io/esmeralda/instalar.html) con conexión. Si el navegador no habilita la instalación directa, pulsa «Instalar paso a paso» para ver las instrucciones de tu dispositivo. En iPhone o iPad, usa Compartir en Safari y elige Añadir a pantalla de inicio. Espera a que aparezca «Listo para usar sin conexión» antes de cerrar la página. El navegador puede liberar la copia local si falta espacio o se borran los datos del sitio. Abre el visor con conexión para descargarla de nuevo. Se requiere WebGL 2 con aceleración gráfica.
 
 ## Controles
 

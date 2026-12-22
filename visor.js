@@ -441,7 +441,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=30':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=31':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -541,7 +541,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V30.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V31.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  }finally{
@@ -590,7 +590,7 @@ async function loadModel(){
   const action=mix.clipAction(clip).play()
   action.paused=true;actions.push(action)
  }
- ready=true;$('wait').remove();ui();openPose();draw();requestAnimationFrame(tick)
+ ready=true;$('wait').remove();ui();openPose();draw();requestAnimationFrame(tick);window.dispatchEvent(new Event('viewer-ready'))
 
 }
 loadModel().catch(e=>{console.error(e);$('wait').textContent='No se pudo cargar el modelo. Actualiza el navegador y vuelve a intentarlo.'})

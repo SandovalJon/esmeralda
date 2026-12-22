@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="./esmeralda-192.png"><title>Instalar Esmeralda</title>
+<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#113f36;color:white;font:16px system-ui;text-align:center}a{color:#b2f5cb}img{border-radius:22px}</style>
+<main><img src="./esmeralda-192.png" alt="" width="90" height="90"><p>Preparando Esmeralda…</p>
+<a href="./?v=31&amp;instalar=1">Abrir el visor</a></main>
+<script>
+// Older releases serve the cached home page even when the query changes.
+async function openInstaller(){
+ const sw=navigator.serviceWorker
+ if(sw?.controller&&navigator.onLine){
+  const reg=await sw.getRegistration('./')
+  if(reg&&reg.scope===new URL('./',location.href).href){
+   await reg.update()
+   const worker=reg.installing||reg.waiting
+   if(worker)await new Promise(resolve=>{
+    const check=()=>{if(['activated','redundant'].includes(worker.state))resolve()}
+    worker.addEventListener('statechange',check);check()
+   })
+  }
+ }
+}
+Promise.race([openInstaller().catch(()=>{}),new Promise(r=>setTimeout(r,10000))]).then(()=>location.replace('./?v=31&instalar=1'))
+</script></html>
+
