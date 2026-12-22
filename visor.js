@@ -414,7 +414,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=24':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=25':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -506,7 +506,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V24.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V25.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  }finally{
@@ -522,7 +522,7 @@ onkeydown=e=>{
  if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./estudio24.bin')
+ const res=await fetch('./estudio25.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader()
  let size=0
