@@ -219,7 +219,9 @@ function draw(){
  }
  if(feet)for(let [o,b] of tips){
  restores.push([o,o.position.clone(),o.quaternion.clone()])
- o.quaternion.copy(b).multiply(rot.setFromAxisAngle(axis,$('toes').value*.0039))
+ // Use the same lateral axis for every toe, independent of each bone's roll.
+ const hinge=axis.clone().applyQuaternion(o.parent.getWorldQuaternion(new T.Quaternion()).invert())
+ o.quaternion.copy(b).premultiply(rot.setFromAxisAngle(hinge,-$('toes').value*.0032))
  }
  const smirk=max(+$('smirk').value/100,whole()&&mode===12?smooth(frame,887,913)*(1-smooth(frame,944,985)):0)
  for(let m of faces){m.morphTargetInfluences[0]=max(+$('smile').value/100,whole()&&mode===14?.34*sin(PI*(frame-1099)/156):whole()&&mode===13?.64*sin(PI*(frame-997)/90):whole()&&mode===11?.42*sin(PI*(frame-727)/138):whole()&&mode===10?.56+.12*sin(tau*(frame-619)/96):whole()&&mode===8?.86*sin(PI*(frame-529)/78):whole()&&mode===7?.56*sin(PI*(frame-445)/72):whole()&&mode===4?.54*sin(PI*(frame-229)/60):0);m.morphTargetInfluences[1]=+$('brow').value/100
@@ -414,7 +416,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=26':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=27':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -506,7 +508,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V26.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V27.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  }finally{
@@ -522,7 +524,7 @@ onkeydown=e=>{
  if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
- const res=await fetch('./estudio26.bin')
+ const res=await fetch('./estudio27.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader()
  let size=0
