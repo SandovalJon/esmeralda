@@ -1,8 +1,8 @@
-# Esmeralda · Estudio 19
+# Esmeralda · Estudio 20
 
 [Explorar el modelo interactivo](https://sandovaljon.github.io/esmeralda/)
 
-La versión 19 refina las facciones y la caída del cabello, los pliegues de la chaqueta y el cuero, el relieve de las manos y los tobillos y la filigrana de la cintura.
+La versión 20 añade capas en la nuca, matices en los iris, relieve en manos y pies, bordado en la espalda y una textura de grano fino en el cuero.
 
 Puedes elegir la pose de referencia o la pose T, observar la respiración en reposo, caminar, trotar, saltar, saludar o hacer una reverencia. Activa Pista para ver el desplazamiento del suelo al caminar o trotar. Ajusta la velocidad y arrastra la barra de tiempo para estudiar una postura. Pulsa espacio para pausar o reanudar la animación.
 
@@ -33,7 +33,7 @@ Desde el directorio del proyecto, ejecuta `python -m http.server 8090` y abre [l
 ## Archivos
 
 - `index.html` y `visor.js` contienen la interfaz y el visor.
-- `estudio19.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
+- `estudio20.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
 - `vendor/` incluye Three.js y el decodificador de meshoptimizer con sus licencias MIT.
 
 
