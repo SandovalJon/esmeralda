@@ -489,7 +489,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=34.1':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=35':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -586,7 +586,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=sisterNames[sister]+'-V34.1.png'
+ const fileName=sisterNames[sister]+'-V35.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -613,7 +613,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V34.1'
+ document.title=sisterNames[sister]+' · Dise y Desi · V35'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
@@ -672,10 +672,18 @@ function desiMaterial(base){
 function shapeProfile(root){
  const seen=new Set(),normal=new T.Vector3()
  const bell=(y,center,width)=>Math.exp(-(((y-center)/width)**2))
- function offset(y,z){
-  const band=smooth(y,.713,.758)*(1-smooth(y,.925,.949))
+ const bandWeight=y=>smooth(y,.713,.758)*(1-smooth(y,.925,.949))
+ const foldHeight=u=>.767+.064*Math.exp(-u/.026)
+ function offset(x,y,z){
+  const band=bandWeight(y)
   const profile=.0185*bell(y,.793,.039)-.0018*bell(y,.866,.039)+.001*bell(y,.918,.033)
-  return -band*profile*smooth(-z,.038,.116)
+  const u=Math.abs(x)
+  const arch=foldHeight(u)
+  const fold=bell(y,arch,.016)*.005
+  const fullness=.013*bell(u,.054,.061)*bell(y,.812,.068)*smooth(u,0,.041) + .005*bell(u,.073,.037)*bell(y,.785,.026)
+  const center=.007*bell(u,0,.014)*bell(y,.847,.055)
+  const rear=smooth(-z,.012,.078)*(1-smooth(u,.066,.12))
+  return band*((fold+center-fullness)*rear-profile*smooth(-z,.038,.116))
  }
  root.traverse(o=>{
   if(!o.isMesh||!/^(Pernera|Recorte|Pespunte|Costura|Borde|Ligas|Hilo_de_liga)/.test(o.name))return
@@ -683,16 +691,36 @@ function shapeProfile(root){
   if(seen.has(p))return
   seen.add(p)
   const h=.0001
+  const fabric=o.name.startsWith("Pernera")
+  if(fabric&&!geo.attributes.color){
+   geo.setAttribute("color",new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3))
+   o.material.vertexColors=true
+  }
   for(let i=0;i<p.count;i++){
-   const y=p.getY(i),z=p.getZ(i)
-   if(y<=.713||y>=.949||z>=-.038)continue
-   const dy=(offset(y+h,z)-offset(y-h,z))/(2*h)
-   const dz=(offset(y,z+h)-offset(y,z-h))/(2*h)
-   p.setZ(i,z+offset(y,z))
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+   if(y<=.713||y>=.949||z>=-.012)continue
+   const dx=(offset(x+h,y,z)-offset(x-h,y,z))/(2*h)
+   const dy=(offset(x,y+h,z)-offset(x,y-h,z))/(2*h)
+   const dz=(offset(x,y,z+h)-offset(x,y,z-h))/(2*h)
+   p.setZ(i,z+offset(x,y,z))
+   if(fabric){
+    const u=Math.abs(x),c=geo.attributes.color
+    const line=foldHeight(u)
+    const seam=.53*bell(u,0,.008)*bell(y,.849,.057)
+    const shade=.55*bell(y,line,.010)*(1-smooth(u,.057,.107))
+    const light=1-min(.78,seam+shade)*smooth(-z,.009,.062)*bandWeight(y)
+    c.setXYZ(i,c.getX(i)*light,c.getY(i)*light,c.getZ(i)*light)
+   }
    // Inverse transpose preserves smooth shading along split UV seams.
    normal.fromBufferAttribute(n,i)
    normal.z/=1+dz
+   normal.x-=dx*normal.z
    normal.y-=dy*normal.z
+   if(fabric){
+    const u=Math.abs(x)
+    const blend=.58*bell(u,.072,.035)*bell(y,.8,.022)*smooth(-z,.08,.122)
+    normal.y=T.MathUtils.lerp(normal.y,-.32,blend)
+   }
    normal.normalize()
    n.setXYZ(i,normal.x,normal.y,normal.z)
   }
