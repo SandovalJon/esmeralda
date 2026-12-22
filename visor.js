@@ -14,8 +14,8 @@ const shell=$('shell'),stageBox=$('stage'),vv=window.visualViewport
 stageBox.append(renderer.domElement)
 let exporting=false,compact=false,W=0,H=0
 function resize(){
- const width=Math.floor(vv?.width||document.documentElement.clientWidth)
- const height=Math.floor(vv?.height||innerHeight)
+ const width=Math.floor(min(vv?.width||innerWidth,document.documentElement.clientWidth))
+ const height=Math.floor(min(vv?.height||innerHeight,innerHeight))
  Object.assign(shell.style,{width:width+'px',height:height+'px',transform:'translate3d('+(vv?.pageLeft||0)+'px,'+(vv?.pageTop||0)+'px,0)'})
  Object.assign(document.getElementById("library").style,{position:'fixed',margin:'0',top:((vv?.offsetTop||0)+height/2)+'px',left:((vv?.offsetLeft||0)+width/2)+'px',transform:'translate(-50%,-50%)',maxWidth:(width-12)+'px',maxHeight:(height-12)+'px'})
  compact=width<860||height<570
@@ -141,7 +141,10 @@ function samplePose(f){
  }
  mix.update(0);blendPose()
 }
+let pendingDraw=false
+function requestDraw(){pendingDraw=true}
 function draw(){
+ pendingDraw=false
  if(!ready)return
  sizeStage();const ratio=W/H,hand=Math.abs(focus)===1,feet=focus===2,face=focus===3
  const openStage=compact||shell.classList.contains('clean')||exporting
@@ -255,7 +258,23 @@ function withIcons(){
  if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>')
  })
 }
+const faceKeys=['smile','blink','wink','brow','smirk']
+const looks=[[0,0,0,0,0],[86,0,0,32,0],[76,0,100,28,0],[18,0,0,20,92],[32,100,0,0,0]]
+const lookButtons=[...$('looks').children]
+function markLook(){
+ lookButtons.forEach((b,i)=>{
+  const match=faceKeys.every((k,j)=>+$(k).value===looks[i][j])
+  b.classList.toggle('active',match)
+  b.setAttribute('aria-pressed',String(match))
+ })
+}
+lookButtons.forEach((b,i)=>b.onclick=()=>{
+ faceKeys.forEach((k,j)=>$(k).value=looks[i][j])
+ markLook();draw()
+})
 function ui(){
+ $('looks').hidden=focus!==3
+ if(focus===3)markLook()
  $('tip').hidden=!whole()
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',+b.dataset.view===focus))
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',+b.dataset.mode===(sequence?9:mode)))
@@ -265,6 +284,7 @@ function ui(){
  $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias';withIcons();shortLabels()
 }
 function view(f){
+ restoreShoes()
  panX=panY=0;blend=null;focus=f;zoom=1;yaw=f===4?PI:f===5?PI/2:f===2?.37:0;pitch=f===7?1.39:f===3?.015:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
  spin=false
  ui();draw()
@@ -292,7 +312,7 @@ function tick(now){
  }
  frame=from+T.MathUtils.euclideanModulo(frame-from+30*dt*Number($('tempo').value),length)
  }
- if(!document.hidden&&(spin||blend||playing&&whole()))draw()
+ if(!document.hidden&&(pendingDraw||spin||blend||playing&&whole()))draw()
  requestAnimationFrame(tick)
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(+b.dataset.view))
@@ -300,11 +320,16 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{b.blur();panX
 $('play').onclick=()=>{blend=null;playing=!playing;ui();draw()}
 $('tempo').oninput=()=>$('rate').textContent=(+$('tempo').value).toFixed(1).replace('.',',')+'×'
 $('spread').oninput=$('curl').oninput=$('toes').oninput=draw
-function sandals(v){shown=v;shoes.forEach(o=>o.visible=v);ui();draw()}
+let hiddenForSole=false
+function restoreShoes(){
+ if(!hiddenForSole)return
+ hiddenForSole=false;shown=true;shoes.forEach(o=>o.visible=true)
+}
+function sandals(v){hiddenForSole=false;shown=v;shoes.forEach(o=>o.visible=v);ui();draw()}
 $('sand').onclick=()=>sandals(!shown)
 $('turn').onclick=()=>{if(focus===3)yaw=Math.abs(yaw)<.2?.69:0
  else if(Math.abs(focus)===1)pitch=pitch>0?-1.17:1.24
- else if(focus===2){pitch=pitch>0?-1.17:.57;if(pitch<0)sandals(false)}
+ else if(focus===2){pitch=pitch>0?-1.17:.57;if(pitch<0&&shown){sandals(false);hiddenForSole=true}else if(pitch>0){restoreShoes();ui()}}
  else yaw+=PI
  draw()}
 const lights=[
@@ -416,7 +441,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=28':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=29':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -428,7 +453,7 @@ window.addEventListener('hashchange',()=>{if(ready)openPose()})
 
 $('seek').oninput=()=>{blend=null;playing=false;const [a,b]=ranges[mode];frame=a+($('seek').value/1000)*b;ui();draw()}
 $('spin').onclick=()=>{spin=!spin;ui()}
-$('smirk').oninput=$('wink').oninput=$('blink').oninput=$('smile').oninput=$('brow').oninput=draw
+$('smirk').oninput=$('wink').oninput=$('blink').oninput=$('smile').oninput=$('brow').oninput=()=>{markLook();requestDraw()}
 $('reset').onclick=()=>{relight(0);blend=null;runway=false;$('track').classList.remove('active');$('track').setAttribute('aria-pressed','false');travel=0;spin=false;mode=3;sequence=false;$('smirk').value=$('wink').value=0;$('spread').value=0;$('blink').value=$('smile').value=$('brow').value=0;playing=false;$('curl').value=$('toes').value=0;$('tempo').value=1;$('tempo').oninput();sandals(true);view(0)}
 function reframe(){
  resize()
@@ -456,14 +481,22 @@ function adjustFrame(from,to,ratio){
  panY=clamp(panY*scale+((to.y-y)-(from.y-y)*scale)/frameRoom,-bound,bound)
 }
 gpuCanvas.oncontextmenu=e=>e.preventDefault()
+let tap=null
 gpuCanvas.onpointerdown=e=>{
+ tap=pts.size===0&&shell.classList.contains('clean')?e:null
  if(pts.size>=2)return
  gpuCanvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)
 }
-gpuCanvas.onpointerup=gpuCanvas.onpointercancel=gpuCanvas.onlostpointercapture=e=>pts.delete(e.pointerId)
+gpuCanvas.onpointerup=e=>{
+ pts.delete(e.pointerId)
+ if(tap?.pointerId===e.pointerId&&e.timeStamp-tap.timeStamp<380&&Math.hypot(e.x-tap.x,e.y-tap.y)<7&&whole()&&ranges[mode])$('play').click()
+ tap=null
+}
+gpuCanvas.onpointercancel=gpuCanvas.onlostpointercapture=e=>pts.delete(e.pointerId)
 window.addEventListener('blur',()=>pts.clear())
 gpuCanvas.onpointermove=e=>{
  const p=pts.get(e.pointerId);if(!p)return
+ if(tap&&Math.hypot(e.x-tap.x,e.y-tap.y)>=7)tap=null
  const prev=pts.size===2?pair():null
  pts.set(e.pointerId,e)
  if(prev){
@@ -471,13 +504,13 @@ gpuCanvas.onpointermove=e=>{
   adjustFrame(prev,now,now.d/prev.d)
  }else if(e.shiftKey||(e.buttons&2))adjustFrame(p,e,1)
  else{yaw-=.009*(e.x-p.x);pitch=clamp(pitch+.008*(e.y-p.y),-1.565,1.565)}
- draw()
+ requestDraw()
 }
 gpuCanvas.ondblclick=()=>view(focus)
 gpuCanvas.onwheel=e=>{
  e.preventDefault()
  adjustFrame(e,e,Math.exp(-e.deltaY*(e.deltaMode===1?.035:.001)))
- draw()
+ requestDraw()
 }
 
 
@@ -508,7 +541,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V28.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V29.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  }finally{
@@ -518,17 +551,17 @@ $('png').onclick=()=>{
  }
 }
 onkeydown=e=>{
- if(library.open)return
+ if(library.open||e.target.matches("select,input,textarea")||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.code==='Escape'&&shell.classList.contains('clean'))cleanView(false)
  if(e.target.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.code))step(e.code==='ArrowLeft'?-1:1)
- if(e.code==='Space'&&whole()&&ranges[mode]&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}}
+ if(e.code==='Space'&&whole()&&ranges[mode]&&(e.target.tagName!=='BUTTON'||e.target===$('backUI'))){e.preventDefault();$('play').click()}}
 
 async function loadModel(){
  const res=await fetch('./estudio28.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
  const reader=res.body.getReader()
  let size=0
- const total=Number(res.headers.get('content-length'))||10529112
+ const total=Number(res.headers.get('content-length'))||13272789
  const compressed=new ReadableStream({
   async pull(controller){
    const {done,value}=await reader.read()

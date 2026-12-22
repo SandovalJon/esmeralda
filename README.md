@@ -1,8 +1,8 @@
-# Esmeralda · Estudio 28
+# Esmeralda · Estudio 29
 
 [Explorar el modelo interactivo](https://sandovaljon.github.io/esmeralda/)
 
-La versión 28 refina los ojos ámbar, los pómulos, el perfil de la nariz, los labios y el contorno de la mandíbula. En Rostro puedes probar la sonrisa, el parpadeo y el guiño.
+La versión 29 añade cinco expresiones rápidas en Rostro, conserva los ajustes manuales en Favoritas y mejora el manejo táctil. En Solo modelo, toca una vez para pausar o reanudar el movimiento. El modelo 3D de la versión 28 refina los ojos ámbar, los pómulos, el perfil de la nariz, los labios y el contorno de la mandíbula. En Rostro puedes probar la sonrisa, el parpadeo y el guiño.
 
 Puedes elegir la pose de referencia o la pose T, observar la respiración en reposo, caminar, trotar, saltar, saludar o hacer una reverencia. Activa Pista para ver el desplazamiento del suelo al caminar o trotar. Ajusta la velocidad y arrastra la barra de tiempo para estudiar una postura. Pulsa espacio para pausar o reanudar la animación.
 
