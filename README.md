@@ -1,8 +1,8 @@
-# Esmeralda · Estudio 22
+# Esmeralda · Estudio 23
 
 [Explorar el modelo interactivo](https://sandovaljon.github.io/esmeralda/)
 
-La versión 22 ajusta el nacimiento del pelo a la frente y añade mechones en la raíz para cerrar la separación visible desde abajo.
+La versión 23 refina la curva lumbar y el contorno de los glúteos. El pantalón tiene un panel posterior de cuero con costuras propias y una pretina más ajustada.
 
 Puedes elegir la pose de referencia o la pose T, observar la respiración en reposo, caminar, trotar, saltar, saludar o hacer una reverencia. Activa Pista para ver el desplazamiento del suelo al caminar o trotar. Ajusta la velocidad y arrastra la barra de tiempo para estudiar una postura. Pulsa espacio para pausar o reanudar la animación.
 
@@ -33,7 +33,7 @@ Desde el directorio del proyecto, ejecuta `python -m http.server 8090` y abre [l
 ## Archivos
 
 - `index.html` y `visor.js` contienen la interfaz y el visor.
-- `estudio22.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
+- `estudio23.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
 - `vendor/` incluye Three.js y el decodificador de meshoptimizer con sus licencias MIT.
 
 
