@@ -296,7 +296,7 @@ function startMode(next){
  ui();draw()
 }
 function tick(now){
- if(library.open){last=0;requestAnimationFrame(tick);return}
+ if(library.open||$("appPanel").open){last=0;requestAnimationFrame(tick);return}
  const dt=last?clamp((now-last)*.001,0,.1):0;last=now
  if(spin)yaw=(yaw+dt*.48)%tau
  if(playing&&whole()){
@@ -441,7 +441,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=29':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=30':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -541,7 +541,7 @@ $('png').onclick=()=>{
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
- link.href=URL.createObjectURL(blob);link.download='Esmeralda-V29.png';link.click()
+ link.href=URL.createObjectURL(blob);link.download='Esmeralda-V30.png';link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  },'image/png')
  }finally{
@@ -551,7 +551,7 @@ $('png').onclick=()=>{
  }
 }
 onkeydown=e=>{
- if(library.open||e.target.matches("select,input,textarea")||e.ctrlKey||e.metaKey||e.altKey)return
+ if(library.open||$("appPanel").open||e.target.matches("select,input,textarea")||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.code==='Escape'&&shell.classList.contains('clean'))cleanView(false)
  if(e.target.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.code))step(e.code==='ArrowLeft'?-1:1)
  if(e.code==='Space'&&whole()&&ranges[mode]&&(e.target.tagName!=='BUTTON'||e.target===$('backUI'))){e.preventDefault();$('play').click()}}
@@ -559,13 +559,19 @@ onkeydown=e=>{
 async function loadModel(){
  const res=await fetch('./estudio28.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
+ // Share the first download with the offline installer.
+ let saved=Promise.resolve()
+ if(window.isSecureContext&&'serviceWorker' in navigator&&!navigator.serviceWorker.controller&&'caches' in window){
+  const copy=res.clone()
+  saved=caches.open('esmeralda-studio-model-28').then(cache=>cache.put('./estudio28.bin',copy)).catch(()=>{})
+ }
  const reader=res.body.getReader()
  let size=0
  const total=Number(res.headers.get('content-length'))||13272789
  const compressed=new ReadableStream({
   async pull(controller){
    const {done,value}=await reader.read()
-   if(done){controller.close();$('wait').textContent='Preparando el modelo 3D…';return}
+   if(done){controller.close();saved.then(()=>window.dispatchEvent(new Event('model-downloaded')));$('wait').textContent='Preparando el modelo 3D…';return}
    size+=value.byteLength;controller.enqueue(value)
    $('wait').textContent='Cargando a Esmeralda · '+min(100,Math.round(size*100/total))+' %'
   }

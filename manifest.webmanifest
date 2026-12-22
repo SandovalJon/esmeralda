@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Esmeralda · Estudio 3D",
+  "short_name": "Esmeralda",
+  "description": "Explora a Esmeralda en 3D, anima al personaje y guarda tus poses favoritas sin conexión.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#113f36",
+  "theme_color": "#113f36",
+  "icons": [
+    {"src":"esmeralda-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"esmeralda-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"esmeralda-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Rostro","url":"./#pose=3,3,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0"},
+    {"name":"Perfil","url":"./#pose=5,3,1,1.57,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0"}
+  ]
+}

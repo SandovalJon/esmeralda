@@ -1,6 +1,12 @@
-# Esmeralda · Estudio 29
+# Esmeralda · Estudio 30
 
 [Explorar el modelo interactivo](https://sandovaljon.github.io/esmeralda/)
+
+## Instalar la aplicación
+
+Abre el [visor](https://sandovaljon.github.io/esmeralda/) con conexión. Toca el icono de descarga o pulsa Instalar. En iPhone o iPad, usa Compartir en Safari y elige Añadir a pantalla de inicio. Espera a que aparezca «Listo para usar sin conexión» antes de cerrar la página. El navegador puede liberar la copia local si falta espacio o se borran los datos del sitio. Abre el visor con conexión para descargarla de nuevo. Se requiere WebGL 2 con aceleración gráfica.
+
+## Controles
 
 La versión 29 añade cinco expresiones rápidas en Rostro, conserva los ajustes manuales en Favoritas y mejora el manejo táctil. En Solo modelo, toca una vez para pausar o reanudar el movimiento. El modelo 3D de la versión 28 refina los ojos ámbar, los pómulos, el perfil de la nariz, los labios y el contorno de la mandíbula. En Rostro puedes probar la sonrisa, el parpadeo y el guiño.
 
@@ -31,6 +37,9 @@ Usa las flechas para avanzar o retroceder un fotograma.
 Desde el directorio del proyecto, ejecuta `python -m http.server 8090` y abre [localhost](http://localhost:8090). Utiliza un navegador actualizado con WebGL 2 y aceleración gráfica.
 
 ## Archivos
+
+- `manifest.webmanifest`, los iconos PNG y `app.js` permiten instalar la aplicación.
+- `sw.js` guarda la interfaz, las bibliotecas y el modelo. Al publicar cambios, actualiza la revisión de caché y la lista de recursos en ese archivo.
 
 - `index.html` y `visor.js` contienen la interfaz y el visor.
 - `estudio28.bin` contiene la versión web del modelo con compresión Meshopt y gzip.
