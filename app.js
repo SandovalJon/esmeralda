@@ -23,22 +23,25 @@
  }
  let guiding=false,busy=false
  let promptEvent,installed=false,registration,failed=false,update=false
+ let apiFailed=false
+ const direct=()=>promptEvent||(!apiFailed&&typeof navigator.install==='function')
  function sync(){
   const active=installed||standalone.matches||navigator.standalone
   $('appTitle').textContent=active?'Esmeralda 3D':'Instalar Esmeralda'
-  if(active)guiding=false
+  if(active||direct())guiding=false
   steps.hidden=!guiding
   $('appHint').textContent=active?'Esmeralda está instalada. Tus poses se guardan en este dispositivo.':
    guiding?'Sigue estos pasos en el navegador.':
-   promptEvent?'Abre el visor desde la pantalla de inicio o el escritorio.':
+   direct()?'Confirma la instalación en el aviso del navegador.':
    ios?'Puedes añadir Esmeralda desde el menú Compartir de Safari.':
    'Si el navegador no ofrece la instalación directa, usa su menú para añadir Esmeralda.'
   action.hidden=!!active
   action.disabled=busy
-  action.textContent=busy?'Abriendo…':promptEvent?'Instalar':guiding?'Entendido':'Instalar paso a paso'
+  action.textContent=busy?'Abriendo…':direct()?'Instalar':guiding?'Entendido':'Instalar paso a paso'
   $('appRetry').hidden=!failed&&!update
   $('appRetry').textContent=update?'Abrir nueva versión':'Reintentar descarga'
   for(const id of ['appMobile','appDesktop']){
+   $(id).disabled=busy
    $(id).title=$(id).ariaLabel=active?'Estado de la aplicación':'Instalar Esmeralda y consultar el acceso sin conexión'
   }
   $('appLabel').textContent=active?'Mi app':'Instalar'
@@ -46,26 +49,40 @@
  function show(){
   guiding=false;sync();check();panel.showModal();panel.scrollTop=0
  }
- $('appDesktop').onclick=$('appMobile').onclick=show
+ $('appDesktop').onclick=$('appMobile').onclick=()=>{
+  if(!action.hidden&&direct())return install()
+  show()
+ }
  $('appClose').onclick=()=>panel.close()
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;sync()})
  window.addEventListener('appinstalled',()=>{installed=true;promptEvent=null;sync()})
  standalone.addEventListener?.('change',sync)
  $('appRetry').onclick=()=>location.reload()
- action.onclick=async()=>{
-  if(busy)return
-  const e=promptEvent
-  if(!e){
+ action.onclick=install
+ async function install(){
+  if(busy||action.hidden)return
+  if(!direct()){
    if(guiding){panel.close();return}
    guiding=true;sync();panel.scrollTop=0;return
   }
+  const e=promptEvent
   busy=true;promptEvent=null;sync()
   try{
-   await e.prompt()
-   const choice=await e.userChoice
-   if(choice.outcome!=='accepted')guiding=true
-  }catch{guiding=true}
-  finally{busy=false;sync()}
+   // Invoke the native prompt within the original tap, before any async work.
+   if(e){
+    const result=await e.prompt()
+    const choice=result||await e.userChoice
+    if(choice?.outcome!=='accepted')return
+   }else{
+    await navigator.install()
+   }
+   if(panel.open)panel.close()
+  }catch(error){
+   if(error.name==='AbortError')return
+   apiFailed=true
+   if(!panel.open)show()
+   guiding=true
+  }finally{busy=false;sync()}
  }
  if(new URLSearchParams(location.search).has('instalar')){
   window.addEventListener('viewer-ready',show,{once:true})
