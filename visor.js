@@ -489,7 +489,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=35':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=36':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -586,7 +586,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=sisterNames[sister]+'-V35.png'
+ const fileName=sisterNames[sister]+'-V36.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -613,7 +613,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V35'
+ document.title=sisterNames[sister]+' · Dise y Desi · V36'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
@@ -683,7 +683,13 @@ function shapeProfile(root){
   const fullness=.013*bell(u,.054,.061)*bell(y,.812,.068)*smooth(u,0,.041) + .005*bell(u,.073,.037)*bell(y,.785,.026)
   const center=.007*bell(u,0,.014)*bell(y,.847,.055)
   const rear=smooth(-z,.012,.078)*(1-smooth(u,.066,.12))
-  return band*((fold+center-fullness)*rear-profile*smooth(-z,.038,.116))
+  // Fill the inner arc seen from above, leaving the outer hip and waistband fixed.
+  const depth=-z+band*((fullness-fold-center)*rear+profile*smooth(-z,.038,.116))
+  const limit=.184-.023*Math.exp(-u/.024)-4.6*(y-.879)**2
+  const gap=limit-depth
+  const lift=.5*(gap+Math.sqrt(gap*gap+.000036))
+  const weight=.94*smooth(-z,.035,.089)*(1-smooth(u,.054,.095))*smooth(y,.768,.851)*(1-smooth(y,.895,.962))
+  return -(depth+z+weight*lift)
  }
  root.traverse(o=>{
   if(!o.isMesh||!/^(Pernera|Recorte|Pespunte|Costura|Borde|Ligas|Hilo_de_liga)/.test(o.name))return
@@ -698,11 +704,12 @@ function shapeProfile(root){
   }
   for(let i=0;i<p.count;i++){
    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-   if(y<=.713||y>=.949||z>=-.012)continue
+   if(y<=.713||y>=.962||z>=-.012)continue
    const dx=(offset(x+h,y,z)-offset(x-h,y,z))/(2*h)
    const dy=(offset(x,y+h,z)-offset(x,y-h,z))/(2*h)
    const dz=(offset(x,y,z+h)-offset(x,y,z-h))/(2*h)
-   p.setZ(i,z+offset(x,y,z))
+   const stitch=o.name==='Costura_central'?.0011*bandWeight(y)*smooth(-z,.045,.09):0
+   p.setZ(i,z+offset(x,y,z)-stitch)
    if(fabric){
     const u=Math.abs(x),c=geo.attributes.color
     const line=foldHeight(u)
