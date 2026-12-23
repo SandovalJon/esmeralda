@@ -37,6 +37,17 @@ const placeholder=new Option('Elegir pose','');placeholder.disabled=true;motion.
 const portraits=[
  ['Frente',0],['Perfil izq.',-PI/2],['Perfil der.',PI/2],['¾ izquierdo',-.72],['¾ derecho',.72]
 ]
+const angleSteps=[-1,1].map(dir=>{
+ const b=document.createElement('button')
+ b.className='angleStep'
+ b.id=dir<0?'anglePrev':'angleNext'
+ b.hidden=true
+ b.setAttribute('aria-label',dir<0?'Ángulo anterior':'Ángulo siguiente')
+ b.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>'
+ b.onclick=()=>step(dir)
+ stageBox.append(b)
+ return b
+})
 const portraitMenu=$('portraitMenu')
 portraitMenu.title='Ángulo del rostro · Usa ← y → fuera del menú para cambiar de ángulo'
 portraits.forEach(([label],i)=>{
@@ -87,6 +98,7 @@ function shortLabels(){
  viewMenu.value=angle>0?'face'+angle:focus
  portraitMenu.value=String(angle)
  portraitMenu.hidden=focus!==3
+ for(const b of angleSteps)b.hidden=focus!==3
  $('turn').hidden=focus===3&&!compact
  motion.value=whole()?(sequence?9:mode):''
  const labels={favorites:'Favoritas',spin:spin?'Detener':'Girar',linkPose:'Enlace',bg:lights[(lighting+1)%4][0],track:'Pista',turn:focus===3?'Ángulo':whole()?'180°':'Voltear',reset:'Inicio',png:'PNG',clean:'Ocultar'}
@@ -397,7 +409,7 @@ function restoreShoes(){
 }
 function sandals(v){hiddenForSole=false;shown=v;shoes.forEach(o=>o.visible=v);ui();draw()}
 $('sand').onclick=()=>sandals(!shown)
-$('turn').onclick=()=>{if(focus===3)return portrait((+portraitMenu.value+1)%portraits.length)
+$('turn').onclick=()=>{if(focus===3)return step(1)
  else if(Math.abs(focus)===1)pitch=pitch>0?-1.17:1.24
  else if(focus===2){pitch=pitch>0?-1.17:.57;if(pitch<0&&shown){sandals(false);hiddenForSole=true}else if(pitch>0){restoreShoes();ui()}}
  else yaw+=PI
@@ -514,7 +526,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=40':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=41':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -617,7 +629,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=sisterNames[sister]+'-V40.png'
+ const fileName=sisterNames[sister]+'-V41.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -644,7 +656,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V40'
+ document.title=sisterNames[sister]+' · Dise y Desi · V41'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
