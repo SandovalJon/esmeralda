@@ -34,7 +34,21 @@ resize()
 const viewMenu=$('viewMenu'),motion=$('motion')
 for(const b of document.querySelectorAll('[data-view]'))viewMenu.add(new Option(b.textContent,b.dataset.view))
 const placeholder=new Option('Elegir pose','');placeholder.disabled=true;motion.add(placeholder);for(const b of document.querySelectorAll('[data-mode]'))motion.add(new Option(b.textContent,b.dataset.mode))
-viewMenu.onchange=()=>view(+viewMenu.value)
+const portraits=[
+ ['Frente',0],['Perfil izq.',-PI/2],['Perfil der.',PI/2],['¾ izquierdo',-.72],['¾ derecho',.72]
+]
+const portraitMenu=$('portraitMenu')
+portraits.forEach(([label],i)=>{
+ portraitMenu.add(new Option(label,String(i)))
+ if(i)viewMenu.add(new Option(label,'face'+i),i+1)
+})
+function portrait(i){
+ view(3)
+ yaw=portraits[i][1];pitch=0;zoom=1.28
+ shortLabels();draw()
+}
+portraitMenu.onchange=()=>portrait(+portraitMenu.value)
+viewMenu.onchange=()=>viewMenu.value.startsWith('face')?portrait(+viewMenu.value.slice(4)):view(+viewMenu.value)
 motion.onchange=()=>{
  const selected=motion.value;if(!whole())view(0)
  document.querySelector('[data-mode="'+selected+'"]').click()
@@ -62,7 +76,11 @@ toolsPanel.onclick=e=>{
  if(e.target===toolsPanel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))toolsPanel.close()
 }
 function shortLabels(){
- viewMenu.value=focus
+ const angle=focus===3&&!spin?portraits.findIndex(([,a])=>Math.abs(a-yaw)<.006):-1
+ viewMenu.value=angle>0?'face'+angle:focus
+ portraitMenu.value=String(angle)
+ portraitMenu.hidden=focus!==3
+ $('turn').hidden=focus===3&&!compact
  motion.value=whole()?(sequence?9:mode):''
  const labels={favorites:'Favoritas',spin:spin?'Detener':'Girar',linkPose:'Enlace',bg:lights[(lighting+1)%4][0],track:'Pista',turn:focus===3?'Ángulo':whole()?'180°':'Voltear',reset:'Inicio',png:'PNG',clean:'Ocultar'}
  for(const [id,label] of Object.entries(labels)){
@@ -217,7 +235,7 @@ function draw(){
  samplePose(face?81:hand||feet?1:mode===3?81:mode===0?1:frame)
  if(hand)target.set(focus*.78,1.33,.013)
  else if(feet)target.set(0,.10,.09)
- else if(face)target.set(0,1.573,.056)
+ else if(face)target.set(0,1.573,.056-.025*sin(yaw)**2)
  else if(focus===6&&headBone){
   headBone.getWorldPosition(target)
   target.y-=.078;target.z+=.034
@@ -318,7 +336,7 @@ function ui(){
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',+b.dataset.mode===(sequence?9:mode)))
  $('expr').hidden=focus!==3;$('spin').classList.toggle('active',spin);$('spin').textContent=spin?'Detener giro':'Giro automático';$('walk').hidden=!whole()||!ranges[mode];$('hand').hidden=Math.abs(focus)!==1;$('foot').hidden=focus!==2
  $('modes').hidden=!whole();$('play').textContent=playing?'Pausar':'Reproducir'
- $('turn').textContent=focus===3?'Tres cuartos':Math.abs(focus)===1?'Voltear':focus===2?'Voltear':'Girar 180°'
+ $('turn').textContent=focus===3?'Cambiar ángulo':Math.abs(focus)===1?'Voltear':focus===2?'Voltear':'Girar 180°'
  $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias';withIcons();shortLabels()
 }
 function view(f){
@@ -372,7 +390,7 @@ function restoreShoes(){
 }
 function sandals(v){hiddenForSole=false;shown=v;shoes.forEach(o=>o.visible=v);ui();draw()}
 $('sand').onclick=()=>sandals(!shown)
-$('turn').onclick=()=>{if(focus===3)yaw=Math.abs(yaw)<.2?.69:0
+$('turn').onclick=()=>{if(focus===3)return portrait((+portraitMenu.value+1)%portraits.length)
  else if(Math.abs(focus)===1)pitch=pitch>0?-1.17:1.24
  else if(focus===2){pitch=pitch>0?-1.17:.57;if(pitch<0&&shown){sandals(false);hiddenForSole=true}else if(pitch>0){restoreShoes();ui()}}
  else yaw+=PI
@@ -489,7 +507,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=38':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=39':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -536,6 +554,7 @@ gpuCanvas.onpointerdown=e=>{
  gpuCanvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,e)
 }
 gpuCanvas.onpointerup=e=>{
+ if(focus===3)shortLabels()
  pts.delete(e.pointerId)
  if(tap?.pointerId===e.pointerId&&e.timeStamp-tap.timeStamp<380&&Math.hypot(e.x-tap.x,e.y-tap.y)<7&&whole()&&ranges[mode])$('play').click()
  tap=null
@@ -586,7 +605,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=sisterNames[sister]+'-V38.png'
+ const fileName=sisterNames[sister]+'-V39.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -613,7 +632,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V38'
+ document.title=sisterNames[sister]+' · Dise y Desi · V39'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
