@@ -489,7 +489,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=37':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=38':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -586,7 +586,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=sisterNames[sister]+'-V37.png'
+ const fileName=sisterNames[sister]+'-V38.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -613,7 +613,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V37'
+ document.title=sisterNames[sister]+' · Dise y Desi · V38'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
@@ -662,6 +662,7 @@ function desiMaterial(base){
  if(tint){
   m.customProgramCacheKey=()=>name+'-desi'
   m.onBeforeCompile=shader=>{
+   if(name==='Retrato nuevo')base.onBeforeCompile(shader)
    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{vec3 c=diffuseColor.rgb;float lum=dot(c,vec3(.299,.587,.114));'+tint+'}')
   }
  }
@@ -736,6 +737,83 @@ function shapeProfile(root){
  })
 }
 
+// Common rest-space contour for both sisters, in metres. Relative expression
+// targets retain their displacements, including the eyelids and lip corners.
+function refineSilhouette(root){
+ const bell=(d,r)=>Math.exp(-((d/r)**2))
+ const normal=new T.Vector3(),seen=new Set()
+ function faceDepth(x,y,z){
+  const u=Math.abs(x)
+  const brow=1.7*bell(y-1595,17)-3.1*bell(y-1571,15)
+  const nose=1.6*bell(y-1547,9)+1.15*bell(y-1536,5.8)-1.2*bell(y-1528,4)
+  const lips=.4*bell(y-1513,3)-2.2*bell(y-1505,6)+1.6*bell(y-1494,6)
+  const chin=-1.2*bell(y-1482,10)+.6*bell(y-1473,7)
+  const cheek=1.4*bell(u-39,17)*bell(y-1551,13)
+  return smooth(z,38,83)*(brow*bell(u,15)+nose*bell(u,8)+lips*bell(u,20)+chin*bell(u,27)+cheek)
+ }
+ function hairDepth(x,y,z){
+  return -smooth(z,0,81)*(39*bell(y-1458,72)+8*bell(y-1570,33)*smooth(Math.abs(x),45,72))
+ }
+ root.traverse(o=>{
+  if(!o.isMesh)return
+  const hair=/^(Hebras|Luces|Mecha_larga|Mechones|Ondas|Patillas|Reflejos(?!_de_luz)|Rizos|Finos|Brillo_de_sien|Veta_de_cabello)/.test(o.name)
+  const fringe=/^(Patilla_de_seda|Destello|Seda|Cabellos_finos|Mecha_de_sien)/.test(o.name)
+  if(!fringe&&!hair&&!/^(Rostro|Labios|Sonrisa|Cejas|Detalle_de_ceja|Ojo|Delineado|Pliegue|Borde_inferior|Pestañas|Párpados|Reflejos_de_luz|Piercing)/.test(o.name))return
+  const g=o.geometry,{position:p,normal:n}=g.attributes
+  if(seen.has(p))return
+  seen.add(p)
+  const skin=o.name==='Rostro'
+  if(skin){
+   // Blend out stretched hair pixels from the frontal projection on the jaw.
+   const shade=shader=>{
+    shader.vertexShader='varying vec3 vCheek;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vCheek=position;')
+    shader.fragmentShader='varying vec3 vCheek;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+     {
+      float side=1.-smoothstep(.058,.09,vCheek.z);
+      float lower=1.-smoothstep(1.53,1.567,vCheek.y);
+      float blush=exp(-pow(abs(vCheek.y-1.546)/.019,2.));
+      vec3 skinTone=mix(vec3(.61,.25,.162),vec3(.79,.30,.264),blush);
+      diffuseColor.rgb=mix(diffuseColor.rgb,skinTone,side*lower);
+     }`)
+   }
+   o.material.onBeforeCompile=shade
+   o.material.customProgramCacheKey=()=>'cheek-dise'
+
+  }
+  const depth=fringe?(x,y,z)=>-13*bell(y-1564,31)*smooth(z,8,78):hair?hairDepth:faceDepth,h=.05
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i)*1000,y=p.getY(i)*1000,z=p.getZ(i)*1000
+   if(z<=0||y<1300)continue
+   const dx=(depth(x+h,y,z)-depth(x-h,y,z))/(2*h)
+   const dy=(depth(x,y+h,z)-depth(x,y-h,z))/(2*h)
+   const dz=(depth(x,y,z+h)-depth(x,y,z-h))/(2*h)
+   if(hair)p.setX(i,(x-Math.sign(x)*6*bell(y-1497,48)*smooth(z,32,85))*.001)
+   if(fringe)p.setX(i,(x+Math.sign(x)*5*bell(y-1567,27)*smooth(z,8,78))*.001)
+   if(skin){
+    const edge=1-smooth(z,36,96)
+    const lift=7*edge*(1-smooth(y,1467,1525))
+    const slope=-7*edge*6*clamp((y-1467)/58,0,1)*(1-clamp((y-1467)/58,0,1))/58
+    const t=clamp((z-36)/60,0,1)
+    const tilt=-7*6*t*(1-t)/60*(1-smooth(y,1467,1525))
+    p.setY(i,(y+lift)*.001)
+    normal.fromBufferAttribute(n,i)
+    normal.y/=1+slope
+    normal.z-=tilt*normal.y
+    normal.normalize()
+    n.setXYZ(i,normal.x,normal.y,normal.z)
+   }
+   p.setZ(i,(z+depth(x,y,z))*.001)
+   normal.fromBufferAttribute(n,i)
+   normal.z/=1+dz
+   normal.x-=normal.z*dx;normal.y-=normal.z*dy
+   normal.normalize()
+   n.setXYZ(i,normal.x,normal.y,normal.z)
+  }
+  p.needsUpdate=n.needsUpdate=true
+  g.computeBoundingBox();g.computeBoundingSphere()
+ })
+}
+
 async function loadModel(){
  const res=await fetch('./estudio28.bin')
  if(!res.ok)throw Error('HTTP '+res.status)
@@ -760,6 +838,7 @@ async function loadModel(){
  const buffer=await new Response(bytes).arrayBuffer()
  const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buffer,'')
  shapeProfile(g.scene)
+ refineSilhouette(g.scene)
  scene.add(g.scene)
  g.scene.traverse(o=>{if(o.morphTargetInfluences)(o.morphTargetDictionary.Parpadeo!==undefined?lids:faces).push(o)
  if(o.isBone&&o.name==='Cabeza')headBone=o;if(o.isBone)bones.push(o);if(o.isBone&&/^Pie[LR]$/.test(o.name)){
