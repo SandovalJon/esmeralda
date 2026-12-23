@@ -70,7 +70,65 @@
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;sync()})
  window.addEventListener('appinstalled',()=>{installed=true;promptEvent=null;sync()})
  standalone.addEventListener?.('change',sync)
- $('appRetry').onclick=()=>location.reload()
+ $('appRetry').onclick=$('openRelease').onclick=()=>location.reload()
+ const release=$('release'),alerts=$('alerts'),hint=$('alertHint')
+ let pending='',dismissed='',announced=''
+ function pref(key,value){
+  try{
+   if(value!==undefined)localStorage.setItem('esmeralda.'+key,value)
+   return localStorage.getItem('esmeralda.'+key)
+  }catch{return null}
+ }
+ function newer(a,b){
+  const parts=a.split('.').map(Number),current=b.split('.').map(Number)
+  const diff=parts.findIndex((v,i)=>v!==(current[i]||0))
+  return diff>=0&&parts[diff]>(current[diff]||0)
+ }
+ window.addEventListener('viewer-ready',()=>{
+  const previous=pref('lastVersion'),current=version.slice(1)
+  if(!previous||newer(current,previous))pref('lastVersion',current)
+  if(previous&&newer(current,previous)&&!update){
+   $('updated').textContent='✓ Actualización instalada · '+version
+   $('updated').hidden=false
+   setTimeout(()=>$('updated').hidden=true,4000)
+  }
+ },{once:true})
+ function enabled(){return pref('alerts')==='yes'&&Notification.permission==='granted'}
+ function alertSettings(){
+  if(!sw||!('Notification' in window)||!window.ServiceWorkerRegistration||!('showNotification' in ServiceWorkerRegistration.prototype))return
+  alerts.hidden=hint.hidden=false
+  alerts.textContent=enabled()?'Desactivar avisos del sistema':'Activar avisos del sistema'
+  alerts.setAttribute('aria-pressed',String(enabled()))
+  alerts.disabled=Notification.permission==='denied'
+  hint.textContent=alerts.disabled?'El navegador ha bloqueado los avisos del sistema. Seguirás viendo avisos en el visor.':'Recibe avisos de nuevas versiones mientras la app esté abierta.'
+ }
+ alerts.onclick=async()=>{
+  try{
+   if(enabled())pref('alerts','no')
+   else if(await Notification.requestPermission()==='granted')pref('alerts','yes')
+   alertSettings()
+  }catch{hint.textContent='No se pudo activar el permiso. Los avisos del visor siguen disponibles.'}
+ }
+ alertSettings()
+ $('deferRelease').onclick=()=>{
+  dismissed=pending;release.hidden=true
+  Array.from(document.querySelectorAll('.checkVersion.pending')).find(b=>b.offsetWidth)?.focus({preventScroll:true})
+ }
+ function announce(latest){
+  pending=update?latest:''
+  for(const button of document.querySelectorAll('.checkVersion')){
+   button.classList.toggle('pending',update)
+   button.title=button.ariaLabel=update?'Nueva versión V'+latest+' disponible':'Buscar actualizaciones'
+  }
+  release.hidden=!update||dismissed===latest
+  if(!update||announced===latest)return
+  announced=latest
+  const message='Nueva versión V'+latest+' lista'
+  $('releaseText').textContent=message
+  if('Notification' in window&&enabled()&&pref('lastAlert')!==latest){
+   registration.showNotification('Dise y Desi',{body:message,tag:'esmeralda-release',icon:'./esmeralda-192.png'}).then(()=>pref('lastAlert',latest)).catch(()=>{})
+  }
+ }
  action.onclick=install
  async function install(){
   if(busy||action.hidden)return
@@ -172,7 +230,8 @@
  function readState(data){
    if(!data.ready){unavailable();return}
    const latest=data.revision.replace('esmeralda-studio-','')
-   update='V'+latest!==version
+   update=newer(latest,version.slice(1))
+   announce(latest)
    checkNow.hidden=update
    if(update)report('La versión V'+latest+' está lista. Abre la nueva versión para usarla.')
    failed=false;status.dataset.ready='true'
@@ -185,6 +244,19 @@
   status.textContent='Para guardar la app sin conexión, abre el sitio con HTTPS en un navegador compatible.'
   return
  }
+ let refreshing=false
+ async function refresh(){
+  if(refreshing||checking||!registration||!navigator.onLine||(document.hidden&&!('Notification' in window&&enabled())))return
+  refreshing=true
+  try{
+   if(!registration.installing&&!registration.waiting)await registration.update()
+   await check()
+  }catch{}finally{refreshing=false}
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
+ window.addEventListener('online',refresh)
+ setInterval(refresh,15*60*1000)
  const hadController=!!sw.controller
  sw.addEventListener('controllerchange',()=>{check()})
  async function register(){
@@ -199,7 +271,7 @@
     })
    }
    registration.onupdatefound=track;track()
-   await sw.ready;check()
+   await sw.ready;await check();if(hadController)refresh()
   }catch{unavailable()}
  }
  if(hadController)register()

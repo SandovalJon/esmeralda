@@ -1,9 +1,9 @@
 // Bump this revision on each release. Only manage this app's caches on github.io.
-const prefix='esmeralda-studio-', cacheName=prefix+'36'
+const prefix='esmeralda-studio-', cacheName=prefix+'37'
 const url=path=>new URL(path,self.registration.scope).href
 const entry=url('index.html'),model=url('estudio28.bin'),modelCache=prefix+'model-28'
 const cacheFor=key=>caches.open(key===model?modelCache:cacheName)
-const files=['index.html','instalar.html','visor.js?v=36','app.js?v=33','manifest.webmanifest',
+const files=['index.html','instalar.html','visor.js?v=37','app.js?v=37','manifest.webmanifest',
  'esmeralda-180.png','esmeralda-192.png','esmeralda-512.png',
  'vendor/meshopt.js','vendor/three.module.min.js','vendor/three.core.min.js',
  'vendor/GLTFLoader.js','vendor/BufferGeometryUtils.js','estudio28.bin'].map(url)
@@ -43,5 +43,16 @@ self.addEventListener('message',event=>{
   const keys=new Set((await store.keys()).map(k=>k.url))
   if(await (await cacheFor(model)).match(model))keys.add(model)
   event.ports[0]?.postMessage({ready:files.every(k=>keys.has(k)),revision:cacheName})
+ })())
+})
+
+self.addEventListener('notificationclick',event=>{
+ if(event.notification.tag!=='esmeralda-release')return
+ event.notification.close()
+ event.waitUntil((async()=>{
+  const tabs=await self.clients.matchAll({type:'window'})
+  const tab=tabs.find(t=>t.url.startsWith(self.registration.scope))
+  if(tab)return tab.focus()
+  return self.clients.openWindow(self.registration.scope)
  })())
 })
