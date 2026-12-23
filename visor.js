@@ -38,6 +38,7 @@ const portraits=[
  ['Frente',0],['Perfil izq.',-PI/2],['Perfil der.',PI/2],['¾ izquierdo',-.72],['¾ derecho',.72]
 ]
 const portraitMenu=$('portraitMenu')
+portraitMenu.title='Ángulo del rostro · Usa ← y → fuera del menú para cambiar de ángulo'
 portraits.forEach(([label],i)=>{
  portraitMenu.add(new Option(label,String(i)))
  if(i)viewMenu.add(new Option(label,'face'+i),i+1)
@@ -53,7 +54,13 @@ motion.onchange=()=>{
  const selected=motion.value;if(!whole())view(0)
  document.querySelector('[data-mode="'+selected+'"]').click()
 }
-$('fit').onclick=()=>view(focus)
+function recenter(){
+ if(focus!==3)return view(focus)
+ panX=panY=0
+ zoom=1.28
+ draw()
+}
+$('fit').onclick=recenter
 const toolsPanel=$('tools')
 $('more').onclick=()=>{
  const actions=$('actions')
@@ -507,7 +514,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=39':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=40':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -573,7 +580,7 @@ gpuCanvas.onpointermove=e=>{
  else{yaw-=.009*(e.x-p.x);pitch=clamp(pitch+.008*(e.y-p.y),-1.565,1.565)}
  requestDraw()
 }
-gpuCanvas.ondblclick=()=>view(focus)
+gpuCanvas.ondblclick=recenter
 gpuCanvas.onwheel=e=>{
  e.preventDefault()
  adjustFrame(e,e,Math.exp(-e.deltaY*(e.deltaMode===1?.035:.001)))
@@ -582,6 +589,11 @@ gpuCanvas.onwheel=e=>{
 
 
 function step(dir){
+ if(focus===3){
+  const order=[1,3,0,4,2]
+  const nearest=order.reduce((a,b)=>Math.cos(yaw-portraits[b][1])>Math.cos(yaw-portraits[a][1])?b:a)
+  return portrait(order[(order.indexOf(nearest)+dir+order.length)%order.length])
+ }
  if(!whole()||!ranges[mode])return
  blend=null;playing=false
  const [a,b]=ranges[mode];frame=a+T.MathUtils.euclideanModulo(Math.round(frame-a)+dir,b)
@@ -605,7 +617,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=sisterNames[sister]+'-V39.png'
+ const fileName=sisterNames[sister]+'-V40.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -632,7 +644,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V39'
+ document.title=sisterNames[sister]+' · Dise y Desi · V40'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
