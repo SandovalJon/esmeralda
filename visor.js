@@ -574,7 +574,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=45':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=46':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -677,7 +677,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=captureTitle().replace('¾','3-4').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/-$/,'')+'-V45.png'
+ const fileName=captureTitle().replace('¾','3-4').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/-$/,'')+'-V46.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -704,7 +704,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V45'
+ document.title=sisterNames[sister]+' · Dise y Desi · V46'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
@@ -835,12 +835,13 @@ function refineSilhouette(root){
  const normal=new T.Vector3(),seen=new Set()
  function faceDepth(x,y,z){
   const u=Math.abs(x)
-  const brow=1.7*bell(y-1595,17)-3.1*bell(y-1571,15)
-  const nose=1.6*bell(y-1547,9)+1.15*bell(y-1536,5.8)-1.2*bell(y-1528,4)
-  const lips=.4*bell(y-1513,3)-2.2*bell(y-1505,6)+1.6*bell(y-1494,6)
-  const chin=-1.2*bell(y-1482,10)+.6*bell(y-1473,7)
+  const brow=2.5*bell(y-1595,15)-4.7*bell(y-1571,14)
+  // Narrow bridge, gently raised tip and a softer transition into the upper lip.
+  const nose=.7*bell(y-1547,10)+2.25*bell(y-1537,6)-3.45*bell(y-1527,5.4)
+  const lips=-1.7*bell(y-1513,6)-3.6*bell(y-1506,6.3)+2.55*bell(y-1495,6)
+  const chin=-1.9*bell(y-1486,9)+1.35*bell(y-1473,8)
   const cheek=1.4*bell(u-39,17)*bell(y-1551,13)
-  return smooth(z,38,83)*(brow*bell(u,15)+nose*bell(u,8)+lips*bell(u,20)+chin*bell(u,27)+cheek)
+  return smooth(z,38,83)*(brow*bell(u,15)+nose*bell(u,9)+lips*bell(u,20)+chin*bell(u,27)+cheek)
  }
  function hairDepth(x,y,z){
   return -smooth(z,0,81)*(39*bell(y-1458,72)+8*bell(y-1570,33)*smooth(Math.abs(x),45,72))
@@ -871,7 +872,7 @@ function refineSilhouette(root){
    o.material.customProgramCacheKey=()=>'cheek-dise'
 
   }
-  const depth=fringe?(x,y,z)=>-13*bell(y-1564,31)*smooth(z,8,78):hair?hairDepth:faceDepth,h=.05
+  const depth=fringe?(x,y,z)=>(-14*bell(y-1564,31)+9*bell(y-1503,16))*smooth(z,8,78):hair?hairDepth:faceDepth,h=.05
   for(let i=0;i<p.count;i++){
    const x=p.getX(i)*1000,y=p.getY(i)*1000,z=p.getZ(i)*1000
    if(z<=0||y<1300)continue
@@ -882,13 +883,14 @@ function refineSilhouette(root){
    if(fringe)p.setX(i,(x+Math.sign(x)*5*bell(y-1567,27)*smooth(z,8,78))*.001)
    if(skin){
     const edge=1-smooth(z,36,96)
-    const lift=7*edge*(1-smooth(y,1467,1525))
+    const lift=7*edge*(1-smooth(y,1467,1525))+3*(1-smooth(y,1467,1497))
     const slope=-7*edge*6*clamp((y-1467)/58,0,1)*(1-clamp((y-1467)/58,0,1))/58
+    const v=clamp((y-1467)/30,0,1)
     const t=clamp((z-36)/60,0,1)
     const tilt=-7*6*t*(1-t)/60*(1-smooth(y,1467,1525))
     p.setY(i,(y+lift)*.001)
     normal.fromBufferAttribute(n,i)
-    normal.y/=1+slope
+    normal.y/=1+slope-.6*v*(1-v)
     normal.z-=tilt*normal.y
     normal.normalize()
     n.setXYZ(i,normal.x,normal.y,normal.z)
