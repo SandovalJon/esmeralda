@@ -55,9 +55,7 @@ portraits.forEach(([label],i)=>{
  if(i)viewMenu.add(new Option(label,'face'+i),i+1)
 })
 function portrait(i){
- view(3)
- yaw=portraits[i][1];pitch=0;zoom=1.28
- shortLabels();draw()
+ view(3,portraits[i][1])
 }
 portraitMenu.onchange=()=>portrait(+portraitMenu.value)
 viewMenu.onchange=()=>viewMenu.value.startsWith('face')?portrait(+viewMenu.value.slice(4)):view(+viewMenu.value)
@@ -358,11 +356,17 @@ function ui(){
  $('turn').textContent=focus===3?'Cambiar ángulo':Math.abs(focus)===1?'Voltear':focus===2?'Voltear':'Girar 180°'
  $('sand').textContent=shown?'Ocultar sandalias':'Mostrar sandalias';withIcons();shortLabels()
 }
-function view(f){
+function view(f,faceYaw=0){
  $('walk').classList.remove('adjusting')
  $('speed').setAttribute('aria-expanded','false')
  restoreShoes()
- panX=panY=0;blend=null;focus=f;zoom=1;yaw=f===4?PI:f===5?PI/2:f===2?.37:0;pitch=f===7?1.39:f===3?.015:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
+ if(f!==3||focus!==3){
+  panX=panY=0
+  zoom=f===3?1.28:1
+ }
+ blend=null;focus=f
+ yaw=f===3?faceYaw:f===4?PI:f===5?PI/2:f===2?.37:0
+ pitch=f===3?0:f===7?1.39:f===2?.57:Math.abs(f)===1?1.24:runway?.205:.038
  spin=false
  ui();draw()
 }
@@ -526,7 +530,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=41':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=42':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -629,7 +633,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=sisterNames[sister]+'-V41.png'
+ const fileName=sisterNames[sister]+'-V42.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -656,7 +660,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V41'
+ document.title=sisterNames[sister]+' · Dise y Desi · V42'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
