@@ -574,7 +574,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=46':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=47':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -677,7 +677,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=captureTitle().replace('¾','3-4').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/-$/,'')+'-V46.png'
+ const fileName=captureTitle().replace('¾','3-4').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/-$/,'')+'-V47.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -704,7 +704,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V46'
+ document.title=sisterNames[sister]+' · Dise y Desi · V47'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
@@ -840,7 +840,7 @@ function refineSilhouette(root){
   const nose=.7*bell(y-1547,10)+2.25*bell(y-1537,6)-3.45*bell(y-1527,5.4)
   const lips=-1.7*bell(y-1513,6)-3.6*bell(y-1506,6.3)+2.55*bell(y-1495,6)
   const chin=-1.9*bell(y-1486,9)+1.35*bell(y-1473,8)
-  const cheek=1.4*bell(u-39,17)*bell(y-1551,13)
+  const cheek=2.7*bell(u-39,21)*bell(y-1546,17)-1.5*bell(u-54,17)*bell(y-1516,17)
   return smooth(z,38,83)*(brow*bell(u,15)+nose*bell(u,9)+lips*bell(u,20)+chin*bell(u,27)+cheek)
  }
  function hairDepth(x,y,z){
@@ -850,11 +850,52 @@ function refineSilhouette(root){
   if(!o.isMesh)return
   const hair=/^(Hebras|Luces|Mecha_larga|Mechones|Ondas|Patillas|Reflejos(?!_de_luz)|Rizos|Finos|Brillo_de_sien|Veta_de_cabello)/.test(o.name)
   const fringe=/^(Patilla_de_seda|Destello|Seda|Cabellos_finos|Mecha_de_sien)/.test(o.name)
-  if(!fringe&&!hair&&!/^(Rostro|Labios|Sonrisa|Cejas|Detalle_de_ceja|Ojo|Delineado|Pliegue|Borde_inferior|Pestañas|Párpados|Reflejos_de_luz|Piercing)/.test(o.name))return
+  const swept=/^(Melena|Nuca|Capas|Filamentos|Flequillo|Hebras_suaves|Ondas|Rizos|Mechones|Puntas)/.test(o.name)
+  if(/^(Orejas|Argolla|Pendientes|Casquillo|Joya)/.test(o.name)){
+   const pos=o.geometry.attributes.position
+   for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i)
+    if(pos.getY(i)<1.49)continue
+    const y=pos.getY(i)*1000,z=pos.getZ(i)*1000
+    const ear=o.name.startsWith('Orejas')
+    const bowl=bell(y-1553,11)*bell(z-2,7)
+    const outward=ear?10-10*bowl+2*bell(y-1537,6):12
+    pos.setX(i,x+.001*outward*Math.sign(x)*smooth(Math.abs(x),.068,.085))
+    pos.setZ(i,.001*(z+11+(ear ? .14*z : 0)))
+   }
+   pos.needsUpdate=true
+   if(o.name.startsWith('Orejas')){
+    o.geometry.computeVertexNormals()
+    o.material=o.material.clone()
+    const colors=[]
+    for(let i=0;i<pos.count;i++){
+     const u=(pos.getZ(i)*1000-11)/16,v=(pos.getY(i)*1000-1553)/23
+     const r=Math.hypot(u+.12*v,v)
+     const cavity=bell(u-.15,.42)*bell(v+.02,.55)
+     const fold=bell(r-.66,.14)*smooth(v,-.8,-.24)
+     const shade=.52*cavity+.32*fold+.13*bell(v+.72,.4)
+     colors.push(1-shade,1-1.26*shade,1-1.16*shade)
+    }
+    o.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    o.material.vertexColors=true
+   }
+   return
+  }
+  if(!swept&&!fringe&&!hair&&!/^(Rostro|Labios|Sonrisa|Cejas|Detalle_de_ceja|Ojo|Delineado|Pliegue|Borde_inferior|Pestañas|Párpados|Reflejos_de_luz|Piercing)/.test(o.name))return
   const g=o.geometry,{position:p,normal:n}=g.attributes
   if(seen.has(p))return
   seen.add(p)
   const skin=o.name==='Rostro'
+  const mouth=/^(Labios|Sonrisa)/.test(o.name)
+  const brow=/^(Cejas|Detalle_de_ceja)/.test(o.name)
+  if(o.name.startsWith('Ojo')){
+   o.material.color.setRGB(1.19,1.24,1.26)
+   o.material.roughness=.34
+  }
+  if(o.name==='Labios'){
+   o.material.roughness=.27
+   o.material.color.setRGB(1.24,1.08,1.21)
+  }
   if(skin){
    // Blend out stretched hair pixels from the frontal projection on the jaw.
    const shade=shader=>{
@@ -862,10 +903,17 @@ function refineSilhouette(root){
     shader.fragmentShader='varying vec3 vCheek;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
      {
       float side=1.-smoothstep(.058,.09,vCheek.z);
-      float lower=1.-smoothstep(1.53,1.567,vCheek.y);
+      float lower=1.-smoothstep(1.55,1.57,vCheek.y);
       float blush=exp(-pow(abs(vCheek.y-1.546)/.019,2.));
       vec3 skinTone=mix(vec3(.61,.25,.162),vec3(.79,.30,.264),blush);
       diffuseColor.rgb=mix(diffuseColor.rgb,skinTone,side*lower);
+      float temple=smoothstep(.042,.062,abs(vCheek.x))*(1.-smoothstep(1.557,1.572,vCheek.y));
+      diffuseColor.rgb=mix(diffuseColor.rgb,skinTone,temple);
+      vec2 d=(vec2(abs(vCheek.x),vCheek.y)-vec2(.052,1.553))/vec2(.025,.011);
+      float cheekLight=exp(-dot(d,d));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.415,.285),.10*smoothstep(1.50,1.555,vCheek.y));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.355,.29),.55*cheekLight);
+      diffuseColor.rgb+=vec3(.028,.017,.011)*smoothstep(1.49,1.54,vCheek.y);
      }`)
    }
    o.material.onBeforeCompile=shade
@@ -875,12 +923,23 @@ function refineSilhouette(root){
   const depth=fringe?(x,y,z)=>(-14*bell(y-1564,31)+9*bell(y-1503,16))*smooth(z,8,78):hair?hairDepth:faceDepth,h=.05
   for(let i=0;i<p.count;i++){
    const x=p.getX(i)*1000,y=p.getY(i)*1000,z=p.getZ(i)*1000
+   const u=Math.abs(x),sign=Math.sign(x)
+   if(swept&&!hair)continue
    if(z<=0||y<1300)continue
    const dx=(depth(x+h,y,z)-depth(x-h,y,z))/(2*h)
    const dy=(depth(x,y+h,z)-depth(x,y-h,z))/(2*h)
    const dz=(depth(x,y,z+h)-depth(x,y,z-h))/(2*h)
-   if(hair)p.setX(i,(x-Math.sign(x)*6*bell(y-1497,48)*smooth(z,32,85))*.001)
-   if(fringe)p.setX(i,(x+Math.sign(x)*5*bell(y-1567,27)*smooth(z,8,78))*.001)
+   if(hair&&!swept)p.setX(i,(p.getX(i)*1000-sign*(6*bell(y-1497,48)*smooth(z,32,85)+12*bell(y-1541,37)*bell(z-51,27)))*.001)
+   if(mouth||skin){
+    const smile=bell(y-1509,14)*bell(u,34)*smooth(z,57,88)
+    const jaw=bell(y-1500,27)*smooth(u,12,46)*smooth(z,15,70)
+    p.setX(i,(x* (1+.071*smile)+sign*3.2*jaw)*.001)
+   }
+   if(brow)p.setY(i,(y+2.1*bell(u-34,15)-1.1*bell(u-16,6))*.001)
+   if(fringe){
+    p.setX(i,(x+sign*(6*bell(y-1567,27)-5*bell(y-1520,19))*smooth(z,8,78))*.001)
+    p.setY(i,(y+6*bell(y-1506,26))*.001)
+   }
    if(skin){
     const edge=1-smooth(z,36,96)
     const lift=7*edge*(1-smooth(y,1467,1525))+3*(1-smooth(y,1467,1497))
@@ -895,12 +954,22 @@ function refineSilhouette(root){
     normal.normalize()
     n.setXYZ(i,normal.x,normal.y,normal.z)
    }
-   p.setZ(i,(z+depth(x,y,z))*.001)
+   p.setZ(i,p.getZ(i)+depth(x,y,z)*.001)
    normal.fromBufferAttribute(n,i)
    normal.z/=1+dz
    normal.x-=normal.z*dx;normal.y-=normal.z*dy
    normal.normalize()
    n.setXYZ(i,normal.x,normal.y,normal.z)
+  }
+  if(swept||hair||fringe){
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i)*1000,y=p.getY(i)*1000,z=p.getZ(i)*1000
+    const w=bell(y-1539,35)*smooth(Math.abs(x),58,85)
+    const tuck=w*bell(z-14,37)
+    const back=1-smooth(z,20,45)
+    const pull=1.02*max(0,Math.abs(x)-75)*tuck+17*bell(y-1517,16)*bell(z-24,24)*smooth(Math.abs(x),69,98)
+    p.setXYZ(i,(x-Math.sign(x)*pull)*.001,(y+8*tuck*back)*.001,(z+tuck*(13-26*back))*.001)
+   }
   }
   p.needsUpdate=n.needsUpdate=true
   g.computeBoundingBox();g.computeBoundingSphere()
