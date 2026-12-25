@@ -478,13 +478,25 @@ function saveFavorites(){
  catch{$('storageHint').textContent='Solo se guardó en esta pestaña. Copia el enlace antes de cerrarla.'}
  renderFavorites()
 }
+let favFilter=0
+const filters=[...$('favFilters').children]
+filters.forEach((button,i)=>button.onclick=()=>{
+ favFilter=i
+ renderFavorites()
+ $('savedList').scrollTop=0
+})
 function renderFavorites(){
  const list=$('savedList')
  list.replaceChildren()
- if(!favorites.length)list.textContent='Aún no tienes favoritas.'
+ const counts=[favorites.length,0,0]
  for(const item of favorites){
+  const fields=item.pose.split(',')
+  const id=fields.length===14+sliders.length&&fields.at(-1)==='1'?1:0
+  counts[id+1]++
+  if(favFilter&&favFilter!==id+1)continue
   const row=document.createElement('div'),load=document.createElement('button'),del=document.createElement('button')
-  load.textContent=item.name+' · '+(item.pose.split(',').length===23&&item.pose.endsWith(',1')?'Desi':'Dise')
+  const who=sisterNames[id]
+  load.textContent=item.name.startsWith(who+' · ')?item.name:item.name+' · '+who
   load.title='Abrir '+item.name
   load.onclick=()=>{library.close();openPose(item.pose)}
   del.textContent='Quitar'
@@ -496,6 +508,12 @@ function renderFavorites(){
   }
   row.append(load,del);list.append(row)
  }
+ filters.forEach((button,i)=>{
+  button.textContent=(i?sisterNames[i-1]:'Todas')+' ('+counts[i]+')'
+  button.classList.toggle('active',i===favFilter)
+  button.setAttribute('aria-pressed',String(i===favFilter))
+ })
+ if(!list.childElementCount)list.textContent=favFilter?'Sin favoritas de '+sisterNames[favFilter-1]+'.':'Aún no tienes favoritas.'
  $('undoFav').hidden=!undoEntry
 }
 $('undoFav').onclick=()=>{
@@ -534,6 +552,7 @@ $('saveForm').onsubmit=e=>{
  if(favorites.some(x=>x.pose===pose&&x.name===name)){
   $('favStatus').textContent='Ya está en tus favoritas.';return
  }
+ if(favFilter)favFilter=sister+1
  favorites.unshift({name,pose});saveFavorites();$('savedList').scrollTop=0
  $('favStatus').textContent='Pose guardada.'
 }
@@ -544,7 +563,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=43':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=44':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -647,7 +666,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=captureTitle().replace('¾','3-4').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/-$/,'')+'-V43.png'
+ const fileName=captureTitle().replace('¾','3-4').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/-$/,'')+'-V44.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -674,7 +693,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V43'
+ document.title=sisterNames[sister]+' · Dise y Desi · V44'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
