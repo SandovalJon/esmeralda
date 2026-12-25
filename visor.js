@@ -479,6 +479,12 @@ function saveFavorites(){
  renderFavorites()
 }
 let favFilter=0
+const favSearch=$('favSearch')
+const searchText=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/¾/g,'3/4')
+favSearch.oninput=()=>{
+ renderFavorites()
+ $('savedList').scrollTop=0
+}
 const filters=[...$('favFilters').children]
 filters.forEach((button,i)=>button.onclick=()=>{
  favFilter=i
@@ -488,10 +494,14 @@ filters.forEach((button,i)=>button.onclick=()=>{
 function renderFavorites(){
  const list=$('savedList')
  list.replaceChildren()
- const counts=[favorites.length,0,0]
+ const counts=[0,0,0]
+ const words=searchText(favSearch.value).split(/\s+/).filter(Boolean)
  for(const item of favorites){
   const fields=item.pose.split(',')
   const id=fields.length===14+sliders.length&&fields.at(-1)==='1'?1:0
+  const text=searchText(item.name+' '+sisterNames[id])
+  if(!words.every(word=>text.includes(word)))continue
+  counts[0]++
   counts[id+1]++
   if(favFilter&&favFilter!==id+1)continue
   const row=document.createElement('div'),load=document.createElement('button'),del=document.createElement('button')
@@ -513,7 +523,7 @@ function renderFavorites(){
   button.classList.toggle('active',i===favFilter)
   button.setAttribute('aria-pressed',String(i===favFilter))
  })
- if(!list.childElementCount)list.textContent=favFilter?'Sin favoritas de '+sisterNames[favFilter-1]+'.':'Aún no tienes favoritas.'
+ if(!list.childElementCount)list.textContent=words.length?'Sin coincidencias. Prueba otro nombre o filtro.':favFilter?'Sin favoritas de '+sisterNames[favFilter-1]+'.':'Aún no tienes favoritas.'
  $('undoFav').hidden=!undoEntry
 }
 $('undoFav').onclick=()=>{
@@ -544,7 +554,7 @@ $('favorites').onclick=()=>{
  library.showModal()
 }
 $('closeFav').onclick=()=>library.close()
-library.onclose=()=>{last=0}
+library.onclose=()=>{favSearch.value='';last=0}
 $('saveForm').onsubmit=e=>{
  e.preventDefault()
  const name=$('favName').value.trim()||$('favName').placeholder
@@ -552,6 +562,7 @@ $('saveForm').onsubmit=e=>{
  if(favorites.some(x=>x.pose===pose&&x.name===name)){
   $('favStatus').textContent='Ya está en tus favoritas.';return
  }
+ favSearch.value=''
  if(favFilter)favFilter=sister+1
  favorites.unshift({name,pose});saveFavorites();$('savedList').scrollTop=0
  $('favStatus').textContent='Pose guardada.'
@@ -563,7 +574,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=44':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=45':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -666,7 +677,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=captureTitle().replace('¾','3-4').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/-$/,'')+'-V44.png'
+ const fileName=captureTitle().replace('¾','3-4').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/-$/,'')+'-V45.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -693,7 +704,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V44'
+ document.title=sisterNames[sister]+' · Dise y Desi · V45'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
