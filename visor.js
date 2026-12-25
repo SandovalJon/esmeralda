@@ -503,11 +503,25 @@ $('undoFav').onclick=()=>{
  favorites.splice(undoEntry.index,0,undoEntry.item);undoEntry=null;saveFavorites()
  $('favStatus').textContent='Pose recuperada.'
 }
+function captureTitle(){
+ const parts=[sisterNames[sister]]
+ if(focus===3){
+  const angle=portraits.findIndex(([,a])=>Math.cos(a-yaw)>.99998&&Math.abs(pitch)<.03)
+  parts.push(angle<0?'Rostro libre':portraits[angle][0])
+  parts.push(lookButtons.find(b=>b.classList.contains('active'))?.textContent||'Personalizada')
+ }else{
+  parts.push(viewMenu.selectedOptions[0]?.text||'Vista')
+  if(whole()){
+   parts.push(document.querySelector('[data-mode="'+mode+'"]').textContent)
+   if(ranges[mode])parts.push(Math.round(frame-ranges[mode][0]))
+  }
+ }
+ return parts.join(' · ')
+}
 $('favorites').onclick=()=>{
  if(!ready)return
  blend=null;draw();readFavorites();renderFavorites()
- const title=whole()?document.querySelector('[data-mode="'+mode+'"]').textContent:viewMenu.selectedOptions[0].text
- $('favName').placeholder=title+(whole()&&ranges[mode]?' · '+Math.round(frame-ranges[mode][0]):'')
+ $('favName').placeholder=captureTitle()
  $('favName').value='';$('favStatus').textContent=''
  library.showModal()
 }
@@ -530,7 +544,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=42':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=43':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -633,7 +647,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=sisterNames[sister]+'-V42.png'
+ const fileName=captureTitle().replace('¾','3-4').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/-$/,'')+'-V43.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -660,7 +674,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V42'
+ document.title=sisterNames[sister]+' · Dise y Desi · V43'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
