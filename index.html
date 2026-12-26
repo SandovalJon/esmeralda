@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-title" content="Dise y Desi">
 <link rel="icon" type="image/png" href="./esmeralda-192.png">
 <link rel="apple-touch-icon" href="./esmeralda-180.png">
-<title>Dise y Desi · V47</title>
+<title>Dise y Desi · V48</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#193c34;--muted:#476b60;--paper:#ffffffeb;--stroke:#ffffffcc;--line:#21493620;--green:#105342;--select:#def1e7;--raised:0 8px 34px #213d3112}
@@ -322,8 +322,22 @@ body.desi #quick label:last-child{color:#ffe1ef}
 #anglePrev{left:0}
 #angleNext{right:0}
 #anglePrev svg{transform:rotate(180deg)}
-</style><body><main id="shell"><div id="mast"><div id="sisters" role="group" aria-label="Personaje"><button data-sister="0" aria-pressed="true">Dise</button><button data-sister="1" aria-pressed="false">Desi</button></div><span id="version">V47<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></span><button id="appMobile">Instalar</button></div><button id="appDesktop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="appLabel">Instalar</span></button><output id="notice" role="status" hidden>Enlace de la pose copiado</output><div id="stage"></div>
-<header><small>Estudio &nbsp; / &nbsp; V47<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></small><h1>Dise y Desi</h1></header>
+#accessButton{position:absolute;top:19px;right:178px;z-index:3;display:flex;align-items:center;gap:7px;min-height:42px;background:var(--paper);box-shadow:var(--raised);border-radius:24px;padding:0 14px;color:var(--ink)}
+#accessButton svg{width:18px;height:18px}
+#shell.compact #accessButton{top:6px;right:6px;min-height:38px;padding:0 10px;font-size:12px;gap:4px}
+#shell.clean #accessButton,.privateMode #sand{display:none!important}
+.privateMode #accessButton{color:white;background:var(--green)}
+#accessPanel{border:1px solid var(--line);border-radius:24px;width:min(365px,93vw);background:var(--paper);color:var(--ink);padding:25px;box-shadow:0 16px 60px #001b1640}
+#accessPanel::backdrop{background:#061e2566}
+#accessPanel h2{font:28px Georgia;margin:0 26px 12px 0}
+#accessPanel p,#accessStatus{font:14px/1.5 system-ui;color:var(--muted)}
+#accessClose{position:absolute;right:10px;top:10px;width:40px;height:40px;padding:0;font-size:20px}
+#googleLogin{background:white;color:#1f1f1f;border:1px solid #747775;width:100%;min-height:44px;border-radius:24px;display:flex;gap:10px;align-items:center;justify-content:center}
+#accessStatus{display:block;margin-top:12px}
+@media(max-height:650px){#accessButton{top:6px;right:145px}}
+@media(max-width:900px){#shell:not(.compact) #accessButton{top:73px;right:28px}}
+</style><body><main id="shell"><div id="mast"><div id="sisters" role="group" aria-label="Personaje"><button data-sister="0" aria-pressed="true">Dise</button><button data-sister="1" aria-pressed="false">Desi</button></div><span id="version">V48<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></span><button id="appMobile">Instalar</button></div><button id="appDesktop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="appLabel">Instalar</span></button><output id="notice" role="status" hidden>Enlace de la pose copiado</output><div id="stage"><button id="accessButton" aria-label="Acceder con Google" title="Acceder con Google" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/></svg><span>Acceder</span></button></div>
+<header><small>Estudio &nbsp; / &nbsp; V48<span class="fps">— FPS</span><button class="checkVersion" aria-label="Buscar actualizaciones" title="Buscar actualizaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.2 8.2 0 1 0-2 8M20 4v6h-6"/></svg></button></small><h1>Dise y Desi</h1></header>
 <nav id="views"><button data-view="0">Cuerpo</button><button data-view="3">Rostro</button><button data-view="4">Espalda</button><button data-view="-1">Mano derecha</button><button data-view="1">Mano izquierda</button><button data-view="2">Pies</button><button data-view="5">Perfil</button><button data-view="6">Plano medio</button><button data-view="7">Desde arriba</button></nav>
 <div id="tip">Arrastra para girar<br>Rueda para acercar<br>Mayús + arrastrar para mover</div>
 
@@ -347,6 +361,7 @@ body.desi #quick label:last-child{color:#ffe1ef}
 <div id="favFilters" role="group" aria-label="Filtrar por personaje"><button>Todas</button><button>Dise</button><button>Desi</button></div>
 <div id="savedList"></div>
 </dialog>
+<dialog id="accessPanel" aria-labelledby="accessTitle"><button id="accessClose" aria-label="Cerrar acceso">×</button><h2 id="accessTitle">Estudio privado</h2><p>Solo la cuenta autorizada puede abrir esta versión. Google Drive pedirá acceso a los datos de esta aplicación.</p><button id="googleLogin" disabled>Acceder con Google</button><output id="accessStatus" role="status"></output></dialog>
 <dialog id="appPanel" aria-labelledby="appTitle">
 <div class="favRow"><img src="./esmeralda-192.png" width="54" height="54" alt=""><button id="appClose" aria-label="Cerrar">×</button></div>
 <h2 id="appTitle">Instalar Dise y Desi</h2><p id="appHint"></p>
@@ -366,5 +381,5 @@ body.desi #quick label:last-child{color:#ffe1ef}
 <h2 id="releaseTitle"><img src="./esmeralda-192.png" alt=""><output id="releaseText" role="status"></output></h2>
 <div><button id="deferRelease">Más tarde</button><button id="openRelease" class="primary">Actualizar</button></div>
 </aside>
-<script src="./app.js?v=47"></script>
-<script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=47"></script></body></html>
+<script src="./app.js?v=48"></script>
+<script type="importmap">{"imports":{"meshopt":"./vendor/meshopt.js","three":"./vendor/three.module.min.js","core":"./vendor/three.core.min.js","three/addons/loaders/GLTFLoader.js":"./vendor/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script><script type="module" src="./visor.js?v=48"></script></body></html>

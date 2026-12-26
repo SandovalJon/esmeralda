@@ -1,3 +1,4 @@
+import {setupAccess} from './access.js?v=48'
 import {MeshoptDecoder} from 'meshopt'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -377,7 +378,7 @@ function startMode(next){
  ui();draw()
 }
 function tick(now){
- if(document.hidden||$('tools').open||library.open||$("appPanel").open){last=0;resetFPS();requestAnimationFrame(tick);return}
+ if(document.hidden||$('tools').open||library.open||$("appPanel").open||$('accessPanel').open){last=0;resetFPS();requestAnimationFrame(tick);return}
  sampleFPS(now)
  const dt=last?clamp((now-last)*.001,0,.1):0;last=now
  if(spin)yaw=(yaw+dt*.48)%tau
@@ -409,9 +410,9 @@ $('spread').oninput=$('curl').oninput=$('toes').oninput=draw
 let hiddenForSole=false
 function restoreShoes(){
  if(!hiddenForSole)return
- hiddenForSole=false;shown=true;shoes.forEach(o=>o.visible=true)
+ hiddenForSole=false;shown=true;shoes.forEach(o=>o.visible=!document.body.classList.contains('privateMode'))
 }
-function sandals(v){hiddenForSole=false;shown=v;shoes.forEach(o=>o.visible=v);ui();draw()}
+function sandals(v){hiddenForSole=false;shown=v;shoes.forEach(o=>o.visible=v&&!document.body.classList.contains('privateMode'));ui();draw()}
 $('sand').onclick=()=>sandals(!shown)
 $('turn').onclick=()=>{if(focus===3)return step(1)
  else if(Math.abs(focus)===1)pitch=pitch>0?-1.17:1.24
@@ -574,7 +575,7 @@ window.addEventListener('storage',e=>{
 let messageTimer
 $('linkPose').onclick=async()=>{
  if(!ready)return
- const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=47':location.href)
+ const url=new URL(location.protocol==='file:'?'https://sandovaljon.github.io/esmeralda/?v=48':location.href)
  url.hash=snapshot()
  try{
   await navigator.clipboard.writeText(url.href)
@@ -677,7 +678,7 @@ $('png').onclick=()=>{
  shadow.visible=false;track.visible=false
  for(const [,patch] of contacts)patch.visible=false
  renderer.render(scene,cam)
- const fileName=captureTitle().replace('¾','3-4').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/-$/,'')+'-V47.png'
+ const fileName=captureTitle().replace('¾','3-4').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/-$/,'')+'-V48.png'
  gpuCanvas.toBlob(blob=>{
  if(!blob)return
  const link=document.createElement('a')
@@ -691,7 +692,7 @@ $('png').onclick=()=>{
  }
 }
 onkeydown=e=>{
- if($('tools').open||library.open||$("appPanel").open||e.target.matches("select,input,textarea")||e.ctrlKey||e.metaKey||e.altKey)return
+ if($('tools').open||library.open||$("appPanel").open||$('accessPanel').open||e.target.matches("select,input,textarea")||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.code==='Escape'&&shell.classList.contains('clean'))cleanView(false)
  if(e.target.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.code))step(e.code==='ArrowLeft'?-1:1)
  if(e.code==='Space'&&whole()&&ranges[mode]&&(e.target.tagName!=='BUTTON'||e.target===$('backUI'))){e.preventDefault();$('play').click()}}
@@ -704,7 +705,7 @@ function chooseSister(value){
  models.forEach((model,i)=>model.visible=i===sister)
  for(const b of sisterButtons)b.setAttribute('aria-pressed',String(+b.dataset.sister===sister))
  document.body.classList.toggle('desi',sister===1)
- document.title=sisterNames[sister]+' · Dise y Desi · V47'
+ document.title=sisterNames[sister]+' · Dise y Desi · V48'
  try{localStorage.setItem('esmeralda.sister',String(sister))}catch{}
  if(ready)requestDraw()
 }
@@ -1010,6 +1011,10 @@ async function loadModel(){
  if(o.name.startsWith("Sandalia"))shoes.push(o);if(o.isBone&&o.name.startsWith("DedoPie"))tips.push([o,o.quaternion.clone()]);if(o.isBone&&/^(Pulgar|Indice|Medio|Anular|Menique)/.test(o.name))digits.push([o,o.quaternion.clone()]);if(o.isMesh)o.frustumCulled=false})
  models=[g.scene,makeDesi(g.scene)]
  scene.add(models[1])
+ setupAccess(models,()=>{
+  shoes.forEach(o=>o.visible=shown&&!document.body.classList.contains('privateMode'))
+  draw()
+ })
  let preference=0
  try{preference=Number(localStorage.getItem('esmeralda.sister'))}catch{}
  chooseSister(preference)
